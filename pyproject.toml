@@ -7,11 +7,16 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "faker==40.63.0",
     "fastapi==0.165.0",
     "httpx==0.28.1",
     "psycopg[binary,pool]==3.3.9",
     "pydantic==2.14.4",
+    "pydantic-ai-slim[google,openai]==2.75.0",
     "pydantic-settings==2.16.3",
+    "pymupdf==2.2",
+    "python-multipart==0.0.34",
+    "reportlab==5.1.2",
     "streamlit==1.67.0",
     "uvicorn[standard]==0.54.0",
 ]
@@ -47,7 +52,12 @@ ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-ra --strict-markers"
+filterwarnings = [
+    # PyMuPDF's SWIG bindings trigger these on import; harmless.
+    "ignore:builtin type .* has no __module__ attribute:DeprecationWarning",
+]
 markers = [
     "llm: calls a real LLM API (opt-in, costs tokens)",
     "db: needs a running Postgres (make up)",

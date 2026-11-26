@@ -7,6 +7,7 @@ Every model ID, device, budget and feature flag is read from the environment
 from __future__ import annotations
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr
@@ -32,6 +33,19 @@ class Settings(BaseSettings):
     ollama_host: str = "http://localhost:11434"
     ollama_model: str = ""
 
+    # --- LLM client behaviour (Phase 1) --------------------------------------
+    llm_max_concurrency: int = Field(default=2, ge=1)
+    # Free-tier Gemini limits are per project and only visible in AI Studio;
+    # keep this conservative. 0 disables the requests-per-minute limiter.
+    gemini_rpm: int = Field(default=10, ge=0)
+    llm_max_retries: int = Field(default=4, ge=0)
+    llm_backoff_base_s: float = Field(default=2.0, gt=0)
+    llm_timeout_s: float = Field(default=120.0, gt=0)
+    # Response cache: on for eval runs, off by default for interactive use.
+    llm_cache_enabled: bool = False
+    llm_cache_dir: Path = Path(".cache/llm")
+    llm_prices_file: Path = Path("llm_prices.toml")
+
     # --- Embeddings and re-ranking -------------------------------------------
     embedder: Literal["local", "gemini"] = "local"
     embed_model_local: str = "BAAI/bge-m3"
@@ -52,6 +66,10 @@ class Settings(BaseSettings):
     # --- Cost control and feature flags --------------------------------------
     daily_token_budget: int = Field(default=2_000_000, gt=0)
     offline_mode: bool = False
+
+    # --- Upload limits -------------------------------------------------------
+    max_upload_mb: int = Field(default=10, ge=1)
+    max_pdf_pages: int = Field(default=20, ge=1)
 
     # --- UI ------------------------------------------------------------------
     api_base_url: str = "http://localhost:8000"

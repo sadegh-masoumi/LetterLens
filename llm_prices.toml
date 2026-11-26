@@ -1,0 +1,27 @@
+# USD per 1M tokens (paid "Standard" tier, text). Source:
+# https://ai.google.dev/gemini-api/docs/pricing, checked 2026-11-26.
+# We use the free tier, so the real cost is 0; these numbers show what the
+# same traffic would cost on the paid tier. Output price includes thinking tokens.
+# Unknown models are logged with cost = null (never guessed).
+
+[models."gemini-3.5-flash-lite"]
+input = 0.30
+output = 2.50
+
+[models."gemini-3.8-flash"]
+# Introductory price until 2026-12-31; doubles to 1.50 / 7.50 from 2027-01-01.
+input = 0.75
+output = 3.75
+
+[models."gemini-3.6-flash"]
+input = 0.75
+output = 3.75
+
+[models."gemini-3.1-flash-lite"]
+input = 0.25
+output = 1.50
+
+# Local models cost nothing per token.
+[models."qwen2.5:14b"]
+input = 0.0
+output = 0.0

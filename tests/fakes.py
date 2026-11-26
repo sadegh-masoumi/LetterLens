@@ -1,0 +1,83 @@
+"""Offline stand-ins for LLMs (Pydantic AI FunctionModel) shared by tests."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from pydantic_ai import ModelMessage, ModelResponse, TextPart
+from pydantic_ai.models.function import AgentInfo, FunctionModel
+
+from letterlens.config import Settings
+from letterlens.llm.cache import ResponseCache
+from letterlens.llm.client import LLMClient
+from letterlens.llm.pricing import Price, PriceTable
+from letterlens.llm.usage import InMemoryUsageStore
+
+REFERENCE_BRIEF: dict[str, Any] = {
+    "absender": "Finanzamt Mainz",
+    "datum": "2026-11-17",
+    "frist": "2026-12-15",
+    "aktion": "Belege einreichen",
+    "aktion_typ": "unterlagen_einreichen",
+    "betrag": None,
+    "aktenzeichen": "26/221/51875",
+}
+
+
+def fake_settings(tmp_path: Path, **overrides: Any) -> Settings:
+    base: dict[str, Any] = {
+        "llm_provider": "gemini",
+        "llm_model_dev": "test-model",
+        "google_api_key": "not-a-real-key",
+        "gemini_rpm": 0,
+        "llm_backoff_base_s": 0.01,
+        "llm_max_retries": 2,
+        "llm_cache_dir": tmp_path / "cache",
+        "daily_token_budget": 1_000_000,
+    }
+    base.update(overrides)
+    return Settings(_env_file=None, **base)  # type: ignore[call-arg]
+
+
+class ScriptedModel:
+    """A FunctionModel whose behaviour per call is scripted: a dict -> JSON answer,
+    an exception -> raised. Counts calls so tests can assert on retries and cache hits."""
+
+    def __init__(self, *steps: dict[str, Any] | Exception) -> None:
+        self.steps = list(steps)
+        self.calls = 0
+
+    def __call__(self, messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        step = self.steps[min(self.calls, len(self.steps) - 1)]
+        self.calls += 1
+        if isinstance(step, Exception):
+            raise step
+        return ModelResponse(parts=[TextPart(json.dumps(step))])
+
+    def model(self) -> FunctionModel:
+        return FunctionModel(self, model_name="test-model")
+
+
+def make_client(
+    tmp_path: Path,
+    scripted: ScriptedModel,
+    *,
+    cache: bool = False,
+    store: InMemoryUsageStore | None = None,
+    sleeps: list[float] | None = None,
+    **settings_overrides: Any,
+) -> LLMClient:
+    s = fake_settings(tmp_path, **settings_overrides)
+    model_factory: Callable[[], FunctionModel] = scripted.model
+    return LLMClient(
+        s,
+        store if store is not None else InMemoryUsageStore(),
+        cache=ResponseCache(s.llm_cache_dir) if cache else None,
+        prices=PriceTable({"test-model": Price(Decimal("1.00"), Decimal("2.00"))}),
+        model_factory=model_factory,
+        sleep=(sleeps.append if sleeps is not None else None),
+    )
