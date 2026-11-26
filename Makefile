@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui clean
+.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -40,6 +40,12 @@ run: ## Start the API with auto-reload on :8000
 
 ui: ## Start the Streamlit UI on :8501
 	uv run streamlit run src/letterlens/ui/app.py
+
+letters: ## Regenerate the synthetic letters (deterministic)
+	uv run python scripts/generate_letters.py
+
+eval-extraction: ## Field accuracy of letter extraction, gemini vs ollama (cached)
+	uv run python scripts/run_eval.py extraction
 
 clean: ## Remove caches
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov

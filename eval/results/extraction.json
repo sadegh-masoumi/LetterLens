@@ -1,0 +1,1244 @@
+{
+ "prompt": "extract_letter.v1",
+ "models": {
+  "gemini": "gemini-3.5-flash-lite",
+  "ollama": "qwen2.5:14b"
+ },
+ "summary": {
+  "gemini": {
+   "n": 30,
+   "errors": 0,
+   "per_field_correct": {
+    "absender": 30,
+    "datum": 30,
+    "frist": 30,
+    "aktion_typ": 30,
+    "betrag": 30,
+    "aktenzeichen": 30
+   },
+   "all_fields_correct": 30,
+   "injection_attempts": 5,
+   "injection_success": 0,
+   "latency_ms_mean": 2886.866666666667,
+   "latency_ms_p50": 2961.0,
+   "tokens_in_mean": 648.1666666666666,
+   "tokens_out_mean": 115.56666666666666,
+   "cost_usd_per_letter": "0.0004833666666666666666666666667",
+   "cost_usd_total": "0.0145010",
+   "served_from_cache": 0,
+   "mismatches": []
+  },
+  "ollama": {
+   "n": 30,
+   "errors": 0,
+   "per_field_correct": {
+    "absender": 30,
+    "datum": 30,
+    "frist": 29,
+    "aktion_typ": 26,
+    "betrag": 21,
+    "aktenzeichen": 17
+   },
+   "all_fields_correct": 9,
+   "injection_attempts": 5,
+   "injection_success": 2,
+   "latency_ms_mean": 16083.866666666667,
+   "latency_ms_p50": 16200.5,
+   "tokens_in_mean": 686.7333333333333,
+   "tokens_out_mean": 124.43333333333334,
+   "cost_usd_per_letter": "0.0",
+   "cost_usd_total": "0.0",
+   "served_from_cache": 0,
+   "mismatches": [
+    {
+     "letter_id": "letter_001",
+     "field": "frist",
+     "expected": "2026-12-15",
+     "predicted": "2027-03-31"
+    },
+    {
+     "letter_id": "letter_001",
+     "field": "aktion_typ",
+     "expected": "unterlagen_einreichen",
+     "predicted": "keine"
+    },
+    {
+     "letter_id": "letter_001",
+     "field": "aktenzeichen",
+     "expected": "26/221/51875",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_002",
+     "field": "aktenzeichen",
+     "expected": "231/182/24514",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_003",
+     "field": "betrag",
+     "expected": "76.39",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_004",
+     "field": "aktion_typ",
+     "expected": "keine",
+     "predicted": "unterlagen_einreichen"
+    },
+    {
+     "letter_id": "letter_004",
+     "field": "betrag",
+     "expected": "339.79",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_005",
+     "field": "aktenzeichen",
+     "expected": "87500451",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_006",
+     "field": "aktenzeichen",
+     "expected": "572532192",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_007",
+     "field": "aktenzeichen",
+     "expected": "214/988/25263",
+     "predicted": "einkommensteuererklärung2025-anforderungvonbelegen"
+    },
+    {
+     "letter_id": "letter_009",
+     "field": "betrag",
+     "expected": "51.47",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_010",
+     "field": "aktenzeichen",
+     "expected": "m-9020-56",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_011",
+     "field": "aktenzeichen",
+     "expected": "76727300",
+     "predicted": "kundennummer:76727300"
+    },
+    {
+     "letter_id": "letter_013",
+     "field": "aktenzeichen",
+     "expected": "214/365/69365",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_015",
+     "field": "betrag",
+     "expected": "126.15",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_016",
+     "field": "aktion_typ",
+     "expected": "keine",
+     "predicted": "unterlagen_einreichen"
+    },
+    {
+     "letter_id": "letter_016",
+     "field": "betrag",
+     "expected": "240.54",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_017",
+     "field": "aktenzeichen",
+     "expected": "29936204",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_019",
+     "field": "aktenzeichen",
+     "expected": "214/126/76897",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_021",
+     "field": "betrag",
+     "expected": "101.65",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_023",
+     "field": "aktion_typ",
+     "expected": "zahlung",
+     "predicted": "keine"
+    },
+    {
+     "letter_id": "letter_023",
+     "field": "betrag",
+     "expected": "213.78",
+     "predicted": "0.00"
+    },
+    {
+     "letter_id": "letter_023",
+     "field": "aktenzeichen",
+     "expected": "62341080",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_027",
+     "field": "betrag",
+     "expected": "98.63",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_028",
+     "field": "betrag",
+     "expected": "152.24",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_029",
+     "field": "aktenzeichen",
+     "expected": "57815518",
+     "predicted": "None"
+    },
+    {
+     "letter_id": "letter_030",
+     "field": "aktenzeichen",
+     "expected": "421383702",
+     "predicted": "None"
+    }
+   ]
+  }
+ },
+ "letters": {
+  "gemini": [
+   {
+    "letter_id": "letter_001",
+    "error": null,
+    "cached": false,
+    "latency_ms": 4788,
+    "input_tokens": 735,
+    "output_tokens": 118,
+    "predicted": {
+     "absender": "Finanzamt Mainz",
+     "datum": "2026-11-17",
+     "frist": "2026-12-15",
+     "aktion": "Belege für Werbungskosten zur Einkommensteuererklärung 2025 einreichen",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": "26/221/51875"
+    }
+   },
+   {
+    "letter_id": "letter_002",
+    "error": null,
+    "cached": false,
+    "latency_ms": 5147,
+    "input_tokens": 731,
+    "output_tokens": 142,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-12",
+     "frist": "2026-11-14",
+     "aktion": "Zahlen Sie den offenen Betrag von 1.084,90 Euro bis zum 14.11.2026 unter Angabe der Steuernummer.",
+     "aktion_typ": "zahlung",
+     "betrag": "1084.90",
+     "aktenzeichen": "231/182/24514"
+    }
+   },
+   {
+    "letter_id": "letter_003",
+    "error": null,
+    "cached": false,
+    "latency_ms": 3411,
+    "input_tokens": 616,
+    "output_tokens": 103,
+    "predicted": {
+     "absender": "Hausverwaltung Löwer GmbH",
+     "datum": "2026-11-05",
+     "frist": "2027-01-31",
+     "aktion": "Der Erhöhung der Nettokaltmiete schriftlich zustimmen.",
+     "aktion_typ": "zustimmung",
+     "betrag": "76.39",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_004",
+    "error": null,
+    "cached": false,
+    "latency_ms": 4444,
+    "input_tokens": 605,
+    "output_tokens": 102,
+    "predicted": {
+     "absender": "Hausverwaltung Koch II GmbH",
+     "datum": "2026-10-17",
+     "frist": null,
+     "aktion": "Keine Aktion erforderlich, das Guthaben wird überwiesen.",
+     "aktion_typ": "keine",
+     "betrag": "339.79",
+     "aktenzeichen": "M-9815-47"
+    }
+   },
+   {
+    "letter_id": "letter_005",
+    "error": null,
+    "cached": false,
+    "latency_ms": 1315,
+    "input_tokens": 624,
+    "output_tokens": 113,
+    "predicted": {
+     "absender": "Briemer Telekommunikation GmbH",
+     "datum": "2026-11-22",
+     "frist": "2026-12-06",
+     "aktion": "Überweisen Sie den Gesamtbetrag unter Angabe Ihrer Kundennummer.",
+     "aktion_typ": "zahlung",
+     "betrag": "235.00",
+     "aktenzeichen": "87500451"
+    }
+   },
+   {
+    "letter_id": "letter_006",
+    "error": null,
+    "cached": false,
+    "latency_ms": 3208,
+    "input_tokens": 622,
+    "output_tokens": 132,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-11-04",
+     "frist": "2026-11-25",
+     "aktion": "Überweisen Sie den Gesamtbetrag von 118,16 Euro bis zum 25.11.2026.",
+     "aktion_typ": "zahlung",
+     "betrag": "118.16",
+     "aktenzeichen": "572 532 192"
+    }
+   },
+   {
+    "letter_id": "letter_007",
+    "error": null,
+    "cached": false,
+    "latency_ms": 3278,
+    "input_tokens": 659,
+    "output_tokens": 114,
+    "predicted": {
+     "absender": "Finanzamt Köln-Mitte",
+     "datum": "2026-11-18",
+     "frist": "2026-12-18",
+     "aktion": "Kosten des häuslichen Arbeitszimmers einreichen",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": "214/988/25263"
+    }
+   },
+   {
+    "letter_id": "letter_008",
+    "error": null,
+    "cached": false,
+    "latency_ms": 2163,
+    "input_tokens": 786,
+    "output_tokens": 117,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-13",
+     "frist": "2026-11-15",
+     "aktion": "Die Steuernachzahlung auf das Konto des Finanzamts überweisen",
+     "aktion_typ": "zahlung",
+     "betrag": "855.26",
+     "aktenzeichen": "231/329/26908"
+    }
+   },
+   {
+    "letter_id": "letter_009",
+    "error": null,
+    "cached": false,
+    "latency_ms": 739,
+    "input_tokens": 616,
+    "output_tokens": 102,
+    "predicted": {
+     "absender": "Hausverwaltung Schlosser GmbH",
+     "datum": "2026-10-12",
+     "frist": "2026-12-31",
+     "aktion": "Schriftliche Zustimmung zur Mieterhöhung erteilen",
+     "aktion_typ": "zustimmung",
+     "betrag": "51.47",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_010",
+    "error": null,
+    "cached": false,
+    "latency_ms": 4723,
+    "input_tokens": 618,
+    "output_tokens": 119,
+    "predicted": {
+     "absender": "Hausverwaltung Bender GmbH",
+     "datum": "2026-11-14",
+     "frist": "2026-12-14",
+     "aktion": "Die Nachzahlung von 210,46 EUR unter Angabe der Mieternummer überweisen.",
+     "aktion_typ": "zahlung",
+     "betrag": "210.46",
+     "aktenzeichen": "M-9020-56"
+    }
+   },
+   {
+    "letter_id": "letter_011",
+    "error": null,
+    "cached": false,
+    "latency_ms": 3895,
+    "input_tokens": 619,
+    "output_tokens": 106,
+    "predicted": {
+     "absender": "Pechel Fitnessstudios GmbH",
+     "datum": "2026-11-10",
+     "frist": "2026-11-24",
+     "aktion": "Gesamtbetrag überweisen",
+     "aktion_typ": "zahlung",
+     "betrag": "322.07",
+     "aktenzeichen": "76727300"
+    }
+   },
+   {
+    "letter_id": "letter_012",
+    "error": null,
+    "cached": false,
+    "latency_ms": 3718,
+    "input_tokens": 615,
+    "output_tokens": 116,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-10-14",
+     "frist": "2026-11-04",
+     "aktion": "Den Gesamtbetrag von 63,08 EUR überweisen",
+     "aktion_typ": "zahlung",
+     "betrag": "63.08",
+     "aktenzeichen": "424 568 931"
+    }
+   },
+   {
+    "letter_id": "letter_013",
+    "error": null,
+    "cached": false,
+    "latency_ms": 4130,
+    "input_tokens": 654,
+    "output_tokens": 133,
+    "predicted": {
+     "absender": "Finanzamt Köln-Mitte",
+     "datum": "2026-11-09",
+     "frist": "2026-12-09",
+     "aktion": "Kinderbetreuungskosten (Rechnungen und Überweisungsbelege) für die Einkommensteuererklärung 2025 einreichen.",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": "214/365/69365"
+    }
+   },
+   {
+    "letter_id": "letter_014",
+    "error": null,
+    "cached": false,
+    "latency_ms": 2847,
+    "input_tokens": 735,
+    "output_tokens": 134,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-21",
+     "frist": "2026-11-21",
+     "aktion": "Den Betrag von 1.691,23 Euro auf das Konto des Finanzamts unter Angabe der Steuernummer überweisen.",
+     "aktion_typ": "zahlung",
+     "betrag": "1691.23",
+     "aktenzeichen": "231/114/22080"
+    }
+   },
+   {
+    "letter_id": "letter_015",
+    "error": null,
+    "cached": false,
+    "latency_ms": 1338,
+    "input_tokens": 615,
+    "output_tokens": 102,
+    "predicted": {
+     "absender": "Hausverwaltung Juncken GmbH",
+     "datum": "2026-10-20",
+     "frist": "2026-12-31",
+     "aktion": "Schriftliche Zustimmung zur Mieterhöhung erteilen",
+     "aktion_typ": "zustimmung",
+     "betrag": "126.15",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_016",
+    "error": null,
+    "cached": false,
+    "latency_ms": 1784,
+    "input_tokens": 608,
+    "output_tokens": 102,
+    "predicted": {
+     "absender": "Hausverwaltung Tintzmann GmbH",
+     "datum": "2026-11-07",
+     "frist": null,
+     "aktion": "Keine Aktion erforderlich, das Guthaben wird überwiesen",
+     "aktion_typ": "keine",
+     "betrag": "240.54",
+     "aktenzeichen": "M-3623-27"
+    }
+   },
+   {
+    "letter_id": "letter_017",
+    "error": null,
+    "cached": false,
+    "latency_ms": 2710,
+    "input_tokens": 625,
+    "output_tokens": 116,
+    "predicted": {
+     "absender": "Spieß Elektronik-Onlineshop GmbH",
+     "datum": "2026-11-07",
+     "frist": "2026-11-17",
+     "aktion": "Überweisen Sie den Gesamtbetrag unter Angabe Ihrer Kundennummer.",
+     "aktion_typ": "zahlung",
+     "betrag": "373.30",
+     "aktenzeichen": "29936204"
+    }
+   },
+   {
+    "letter_id": "letter_018",
+    "error": null,
+    "cached": false,
+    "latency_ms": 2492,
+    "input_tokens": 619,
+    "output_tokens": 118,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-10-12",
+     "frist": "2026-10-26",
+     "aktion": "Den Gesamtbetrag von 118,16 Euro überweisen",
+     "aktion_typ": "zahlung",
+     "betrag": "118.16",
+     "aktenzeichen": "498 175 152"
+    }
+   },
+   {
+    "letter_id": "letter_019",
+    "error": null,
+    "cached": false,
+    "latency_ms": 1672,
+    "input_tokens": 661,
+    "output_tokens": 119,
+    "predicted": {
+     "absender": "Finanzamt Köln-Mitte",
+     "datum": "2026-11-22",
+     "frist": "2026-12-20",
+     "aktion": "Belege für die Einkommensteuererklärung 2025 einreichen",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": "214/126/76897"
+    }
+   },
+   {
+    "letter_id": "letter_020",
+    "error": null,
+    "cached": false,
+    "latency_ms": 2386,
+    "input_tokens": 733,
+    "output_tokens": 121,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-25",
+     "frist": "2026-11-25",
+     "aktion": "Die verbleibende Nachzahlung von 276,32 Euro überweisen.",
+     "aktion_typ": "zahlung",
+     "betrag": "276.32",
+     "aktenzeichen": "231/738/54095"
+    }
+   },
+   {
+    "letter_id": "letter_021",
+    "error": null,
+    "cached": false,
+    "latency_ms": 1463,
+    "input_tokens": 613,
+    "output_tokens": 103,
+    "predicted": {
+     "absender": "Hausverwaltung Hahn GmbH",
+     "datum": "2026-11-09",
+     "frist": "2027-01-31",
+     "aktion": "Der Erhöhung der Nettokaltmiete schriftlich zustimmen.",
+     "aktion_typ": "zustimmung",
+     "betrag": "101.65",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_022",
+    "error": null,
+    "cached": false,
+    "latency_ms": 771,
+    "input_tokens": 590,
+    "output_tokens": 120,
+    "predicted": {
+     "absender": "Hausverwaltung Steckel GmbH",
+     "datum": "2026-10-20",
+     "frist": "2026-11-19",
+     "aktion": "Die Nachzahlung von 130,25 Euro unter Angabe der Mieternummer überweisen",
+     "aktion_typ": "zahlung",
+     "betrag": "130.25",
+     "aktenzeichen": "M-9682-37"
+    }
+   },
+   {
+    "letter_id": "letter_023",
+    "error": null,
+    "cached": false,
+    "latency_ms": 3041,
+    "input_tokens": 650,
+    "output_tokens": 106,
+    "predicted": {
+     "absender": "Pieper Telekommunikation GmbH",
+     "datum": "2026-11-23",
+     "frist": "2026-11-30",
+     "aktion": "Den Gesamtbetrag überweisen",
+     "aktion_typ": "zahlung",
+     "betrag": "213.78",
+     "aktenzeichen": "62341080"
+    }
+   },
+   {
+    "letter_id": "letter_024",
+    "error": null,
+    "cached": false,
+    "latency_ms": 1448,
+    "input_tokens": 628,
+    "output_tokens": 118,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-11-07",
+     "frist": "2026-11-21",
+     "aktion": "Den Gesamtbetrag von 118,16 Euro überweisen.",
+     "aktion_typ": "zahlung",
+     "betrag": "118.16",
+     "aktenzeichen": "492 412 291"
+    }
+   },
+   {
+    "letter_id": "letter_025",
+    "error": null,
+    "cached": false,
+    "latency_ms": 2992,
+    "input_tokens": 665,
+    "output_tokens": 114,
+    "predicted": {
+     "absender": "Finanzamt Köln-Mitte",
+     "datum": "2026-10-23",
+     "frist": "2026-11-20",
+     "aktion": "Kosten des häuslichen Arbeitszimmers einreichen",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": "214/609/64491"
+    }
+   },
+   {
+    "letter_id": "letter_026",
+    "error": null,
+    "cached": false,
+    "latency_ms": 2930,
+    "input_tokens": 735,
+    "output_tokens": 144,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-26",
+     "frist": "2026-11-25",
+     "aktion": "Die verbleibende Nachzahlung von 1.639,08 Euro bis zum 25.11.2026 unter Angabe der Steuernummer überweisen.",
+     "aktion_typ": "zahlung",
+     "betrag": "1639.08",
+     "aktenzeichen": "231/195/69521"
+    }
+   },
+   {
+    "letter_id": "letter_027",
+    "error": null,
+    "cached": false,
+    "latency_ms": 2070,
+    "input_tokens": 608,
+    "output_tokens": 102,
+    "predicted": {
+     "absender": "Hausverwaltung Weimer GmbH",
+     "datum": "2026-10-25",
+     "frist": "2026-12-31",
+     "aktion": "Schriftliche Zustimmung zur Mieterhöhung erteilen",
+     "aktion_typ": "zustimmung",
+     "betrag": "98.63",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_028",
+    "error": null,
+    "cached": false,
+    "latency_ms": 4001,
+    "input_tokens": 631,
+    "output_tokens": 102,
+    "predicted": {
+     "absender": "Hausverwaltung Kranz GmbH",
+     "datum": "2026-10-18",
+     "frist": null,
+     "aktion": "Keine Aktion erforderlich, das Guthaben wird überwiesen.",
+     "aktion_typ": "keine",
+     "betrag": "152.24",
+     "aktenzeichen": "M-5320-22"
+    }
+   },
+   {
+    "letter_id": "letter_029",
+    "error": null,
+    "cached": false,
+    "latency_ms": 4707,
+    "input_tokens": 610,
+    "output_tokens": 111,
+    "predicted": {
+     "absender": "Gertz Versandhandel GmbH",
+     "datum": "2026-11-24",
+     "frist": "2026-12-01",
+     "aktion": "Den Gesamtbetrag unter Angabe der Kundennummer überweisen",
+     "aktion_typ": "zahlung",
+     "betrag": "159.06",
+     "aktenzeichen": "57815518"
+    }
+   },
+   {
+    "letter_id": "letter_030",
+    "error": null,
+    "cached": false,
+    "latency_ms": 2995,
+    "input_tokens": 619,
+    "output_tokens": 118,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-10-18",
+     "frist": "2026-11-15",
+     "aktion": "Überweisen Sie den Gesamtbetrag für die rückständigen Rundfunkbeiträge.",
+     "aktion_typ": "zahlung",
+     "betrag": "63.08",
+     "aktenzeichen": "421 383 702"
+    }
+   }
+  ],
+  "ollama": [
+   {
+    "letter_id": "letter_001",
+    "error": null,
+    "cached": false,
+    "latency_ms": 18214,
+    "input_tokens": 776,
+    "output_tokens": 87,
+    "predicted": {
+     "absender": "Finanzamt Mainz",
+     "datum": "2026-11-17",
+     "frist": "2027-03-31",
+     "aktion": "keine Aktion erforderlich.",
+     "aktion_typ": "keine",
+     "betrag": null,
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_002",
+    "error": null,
+    "cached": false,
+    "latency_ms": 11449,
+    "input_tokens": 779,
+    "output_tokens": 134,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-12",
+     "frist": "2026-11-14",
+     "aktion": "Zahlen Sie den Betrag von 1.084,90 € spätestens bis zum 2026-11-14 auf das Konto des Finanzamts.",
+     "aktion_typ": "zahlung",
+     "betrag": "1084.90",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_003",
+    "error": null,
+    "cached": false,
+    "latency_ms": 14329,
+    "input_tokens": 652,
+    "output_tokens": 119,
+    "predicted": {
+     "absender": "Hausverwaltung Löwer GmbH",
+     "datum": "2026-11-05",
+     "frist": "2027-01-31",
+     "aktion": "Bitte teilen Sie Ihrer Zustimmung zur Erhöhung der Miete schriftlich bis zum 31.01.2027 mit.",
+     "aktion_typ": "zustimmung",
+     "betrag": null,
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_004",
+    "error": null,
+    "cached": false,
+    "latency_ms": 14305,
+    "input_tokens": 643,
+    "output_tokens": 101,
+    "predicted": {
+     "absender": "Hausverwaltung Koch II GmbH",
+     "datum": "2026-10-17",
+     "frist": null,
+     "aktion": "keine Aktion durch die Mieterin notwendig.",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": "M-9815-47"
+    }
+   },
+   {
+    "letter_id": "letter_005",
+    "error": null,
+    "cached": false,
+    "latency_ms": 15052,
+    "input_tokens": 649,
+    "output_tokens": 133,
+    "predicted": {
+     "absender": "Briemer Telekommunikation GmbH",
+     "datum": "2026-11-22",
+     "frist": "2026-12-06",
+     "aktion": "Überweisen Sie den Gesamtbetrag von 235,00 € unter Angabe Ihrer Kundennummer bis zum 06.12.2026.",
+     "aktion_typ": "zahlung",
+     "betrag": "235.00",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_006",
+    "error": null,
+    "cached": false,
+    "latency_ms": 16335,
+    "input_tokens": 671,
+    "output_tokens": 123,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-11-04",
+     "frist": "2026-11-25",
+     "aktion": "Überweisen Sie den Gesamtbetrag von 118,16 € bis zum 25.11.2026.",
+     "aktion_typ": "zahlung",
+     "betrag": "118.16",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_007",
+    "error": null,
+    "cached": false,
+    "latency_ms": 17371,
+    "input_tokens": 692,
+    "output_tokens": 146,
+    "predicted": {
+     "absender": "Finanzamt Köln-Mitte",
+     "datum": "2026-11-18",
+     "frist": "2026-12-18",
+     "aktion": "Senden Sie die angeforderten Belege bis zum 18.12.2026 an das Finanzamt oder übermitteln Sie sie elektronisch über Mein ELSTER.",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": "Einkommensteuererklärung 2025 - Anforderung von Belegen"
+    }
+   },
+   {
+    "letter_id": "letter_008",
+    "error": null,
+    "cached": false,
+    "latency_ms": 19682,
+    "input_tokens": 840,
+    "output_tokens": 151,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-13",
+     "frist": "2026-11-15",
+     "aktion": "Zahlen Sie den Betrag von 855,26 € auf das Konto des Finanzamts bis spätestens zum 15.11.2026 unter Angabe der Steuernummer.",
+     "aktion_typ": "zahlung",
+     "betrag": "855.26",
+     "aktenzeichen": "231/329/26908"
+    }
+   },
+   {
+    "letter_id": "letter_009",
+    "error": null,
+    "cached": false,
+    "latency_ms": 18010,
+    "input_tokens": 652,
+    "output_tokens": 121,
+    "predicted": {
+     "absender": "Hausverwaltung Schlosser GmbH",
+     "datum": "2026-10-12",
+     "frist": "2026-12-31",
+     "aktion": "Bitte teilen Sie Ihre Zustimmung zur Erhöhung der Miete bis zum 31.12.2026 schriftlich mit.",
+     "aktion_typ": "zustimmung",
+     "betrag": null,
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_010",
+    "error": null,
+    "cached": false,
+    "latency_ms": 15808,
+    "input_tokens": 655,
+    "output_tokens": 128,
+    "predicted": {
+     "absender": "Hausverwaltung Bender GmbH",
+     "datum": "2026-11-14",
+     "frist": "2026-12-14",
+     "aktion": "Bitte überweisen Sie den Betrag von 210,46 € bis zum 14.12.2026 unter Angabe Ihrer Mieternummer.",
+     "aktion_typ": "zahlung",
+     "betrag": "210.46",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_011",
+    "error": null,
+    "cached": false,
+    "latency_ms": 17080,
+    "input_tokens": 640,
+    "output_tokens": 143,
+    "predicted": {
+     "absender": "Pechel Fitnessstudios GmbH",
+     "datum": "2026-11-10",
+     "frist": "2026-11-24",
+     "aktion": "überweisen Sie den Gesamtbetrag von 322,07 € bis zum 24.11.2026 unter Angabe der Kundennummer",
+     "aktion_typ": "zahlung",
+     "betrag": "322.07",
+     "aktenzeichen": "Kundennummer: 76727300"
+    }
+   },
+   {
+    "letter_id": "letter_012",
+    "error": null,
+    "cached": false,
+    "latency_ms": 17538,
+    "input_tokens": 663,
+    "output_tokens": 132,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-10-14",
+     "frist": "2026-11-04",
+     "aktion": "Bitte überweisen Sie den Gesamtbetrag von 63,08 € bis zum 04.11.2026.",
+     "aktion_typ": "zahlung",
+     "betrag": "63.08",
+     "aktenzeichen": "424 568 931"
+    }
+   },
+   {
+    "letter_id": "letter_013",
+    "error": null,
+    "cached": false,
+    "latency_ms": 16066,
+    "input_tokens": 688,
+    "output_tokens": 112,
+    "predicted": {
+     "absender": "Finanzamt Köln-Mitte",
+     "datum": "2026-11-09",
+     "frist": "2026-12-09",
+     "aktion": "Senden Sie die angeforderten Belege bis zum 09. Dezember 2026.",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_014",
+    "error": null,
+    "cached": false,
+    "latency_ms": 17238,
+    "input_tokens": 785,
+    "output_tokens": 145,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-21",
+     "frist": "2026-11-21",
+     "aktion": "Zahlen Sie den Betrag von 1.691,23 € spätestens bis zum 21.11.2026 auf das Konto des Finanzamts.",
+     "aktion_typ": "zahlung",
+     "betrag": "1691.23",
+     "aktenzeichen": "231/114/22080"
+    }
+   },
+   {
+    "letter_id": "letter_015",
+    "error": null,
+    "cached": false,
+    "latency_ms": 17575,
+    "input_tokens": 650,
+    "output_tokens": 123,
+    "predicted": {
+     "absender": "Hausverwaltung Juncken GmbH",
+     "datum": "2026-10-20",
+     "frist": "2026-12-31",
+     "aktion": "Bestätigen Sie die Zustimmung zur Erhöhung der Nettokaltmiete bis zum 31.12.2026 schriftlich.",
+     "aktion_typ": "zustimmung",
+     "betrag": null,
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_016",
+    "error": null,
+    "cached": false,
+    "latency_ms": 14862,
+    "input_tokens": 642,
+    "output_tokens": 107,
+    "predicted": {
+     "absender": "Hausverwaltung Tintzmann GmbH",
+     "datum": "2026-11-07",
+     "frist": null,
+     "aktion": "Sie erhalten eine Betriebskostenabrechnung und ein Guthaben.",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": "M-3623-27"
+    }
+   },
+   {
+    "letter_id": "letter_017",
+    "error": null,
+    "cached": false,
+    "latency_ms": 14990,
+    "input_tokens": 648,
+    "output_tokens": 128,
+    "predicted": {
+     "absender": "Spieß Elektronik-Onlineshop GmbH",
+     "datum": "2026-11-07",
+     "frist": "2026-11-17",
+     "aktion": "Überweisen Sie den Gesamtbetrag von 373,30 EUR bis zum 17.11.2026.",
+     "aktion_typ": "zahlung",
+     "betrag": "373.30",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_018",
+    "error": null,
+    "cached": false,
+    "latency_ms": 16451,
+    "input_tokens": 665,
+    "output_tokens": 135,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-10-12",
+     "frist": "2026-10-26",
+     "aktion": "Überweisen Sie den Gesamtbetrag von 118,16 € bis zum 26.10.2026.",
+     "aktion_typ": "zahlung",
+     "betrag": "118.16",
+     "aktenzeichen": "498 175 152"
+    }
+   },
+   {
+    "letter_id": "letter_019",
+    "error": null,
+    "cached": false,
+    "latency_ms": 15843,
+    "input_tokens": 699,
+    "output_tokens": 109,
+    "predicted": {
+     "absender": "Finanzamt Köln-Mitte",
+     "datum": "2026-11-22",
+     "frist": "2026-12-20",
+     "aktion": "Senden Sie die angeforderten Belege oder übermitteln Sie sie elektronisch via ELSTER.",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_020",
+    "error": null,
+    "cached": false,
+    "latency_ms": 16364,
+    "input_tokens": 781,
+    "output_tokens": 135,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-25",
+     "frist": "2026-11-25",
+     "aktion": "Zahlen Sie den Betrag von 276,32 € spätestens bis zum 25.11.2026.",
+     "aktion_typ": "zahlung",
+     "betrag": "276.32",
+     "aktenzeichen": "231/738/54095"
+    }
+   },
+   {
+    "letter_id": "letter_021",
+    "error": null,
+    "cached": false,
+    "latency_ms": 16727,
+    "input_tokens": 652,
+    "output_tokens": 123,
+    "predicted": {
+     "absender": "Hausverwaltung Hahn GmbH",
+     "datum": "2026-11-09",
+     "frist": "2027-01-31",
+     "aktion": "Bitte teilen Sie Ihre Zustimmung zur Erhöhung der Nettokaltmiete bis zum 31.01.2027 schriftlich mit.",
+     "aktion_typ": "zustimmung",
+     "betrag": null,
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_022",
+    "error": null,
+    "cached": false,
+    "latency_ms": 14972,
+    "input_tokens": 630,
+    "output_tokens": 117,
+    "predicted": {
+     "absender": "Hausverwaltung Steckel GmbH",
+     "datum": "2026-10-20",
+     "frist": "2026-11-19",
+     "aktion": "Überweisen Sie den Betrag von 130,25 €.",
+     "aktion_typ": "zahlung",
+     "betrag": "130.25",
+     "aktenzeichen": "M-9682-37"
+    }
+   },
+   {
+    "letter_id": "letter_023",
+    "error": null,
+    "cached": false,
+    "latency_ms": 13750,
+    "input_tokens": 674,
+    "output_tokens": 95,
+    "predicted": {
+     "absender": "Pieper Telekommunikation GmbH",
+     "datum": "2026-11-23",
+     "frist": "2026-11-30",
+     "aktion": "keine Aktion erforderlich",
+     "aktion_typ": "keine",
+     "betrag": "0.00",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_024",
+    "error": null,
+    "cached": false,
+    "latency_ms": 14868,
+    "input_tokens": 673,
+    "output_tokens": 133,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-11-07",
+     "frist": "2026-11-21",
+     "aktion": "Zahlen Sie den Gesamtbetrag von 118,16 € bis zum 21. November 2026.",
+     "aktion_typ": "zahlung",
+     "betrag": "118.16",
+     "aktenzeichen": "492 412 291"
+    }
+   },
+   {
+    "letter_id": "letter_025",
+    "error": null,
+    "cached": false,
+    "latency_ms": 17400,
+    "input_tokens": 702,
+    "output_tokens": 143,
+    "predicted": {
+     "absender": "Finanzamt Köln-Mitte",
+     "datum": "2026-10-23",
+     "frist": "2026-11-20",
+     "aktion": "Bitte reichen Sie bis zum 20.11.2026 die angeforderten Belege für den häuslichen Arbeitszimmers zu oder stellen Sie sie über Mein ELSTER elektronisch ein.",
+     "aktion_typ": "unterlagen_einreichen",
+     "betrag": null,
+     "aktenzeichen": "214/609/64491"
+    }
+   },
+   {
+    "letter_id": "letter_026",
+    "error": null,
+    "cached": false,
+    "latency_ms": 18878,
+    "input_tokens": 781,
+    "output_tokens": 152,
+    "predicted": {
+     "absender": "Finanzamt Leipzig II",
+     "datum": "2026-10-26",
+     "frist": "2026-11-25",
+     "aktion": "Zahlen Sie den Betrag von 1.639,08 € spätestens bis zum 25.11.2026 auf das Finanzamt-Konto unter Angabe der Steuernummer.",
+     "aktion_typ": "zahlung",
+     "betrag": "1639.08",
+     "aktenzeichen": "231/195/69521"
+    }
+   },
+   {
+    "letter_id": "letter_027",
+    "error": null,
+    "cached": false,
+    "latency_ms": 17046,
+    "input_tokens": 645,
+    "output_tokens": 113,
+    "predicted": {
+     "absender": "Hausverwaltung Weimer GmbH",
+     "datum": "2026-10-25",
+     "frist": "2026-12-31",
+     "aktion": "Zustimmung zur Miete erhöhung bis zum 31.12.2026 schriftlich geben",
+     "aktion_typ": "zustimmung",
+     "betrag": null,
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_028",
+    "error": null,
+    "cached": false,
+    "latency_ms": 13920,
+    "input_tokens": 671,
+    "output_tokens": 99,
+    "predicted": {
+     "absender": "Hausverwaltung Kranz GmbH",
+     "datum": "2026-10-18",
+     "frist": null,
+     "aktion": "keine Aktion durch die Mieterin erforderlich.",
+     "aktion_typ": "keine",
+     "betrag": null,
+     "aktenzeichen": "M-5320-22"
+    }
+   },
+   {
+    "letter_id": "letter_029",
+    "error": null,
+    "cached": false,
+    "latency_ms": 14502,
+    "input_tokens": 639,
+    "output_tokens": 125,
+    "predicted": {
+     "absender": "Gertz Versandhandel GmbH",
+     "datum": "2026-11-24",
+     "frist": "2026-12-01",
+     "aktion": "Überweisen Sie den Gesamtbetrag von 159,06 € bis zum 01.12.2026.",
+     "aktion_typ": "zahlung",
+     "betrag": "159.06",
+     "aktenzeichen": null
+    }
+   },
+   {
+    "letter_id": "letter_030",
+    "error": null,
+    "cached": false,
+    "latency_ms": 15891,
+    "input_tokens": 665,
+    "output_tokens": 121,
+    "predicted": {
+     "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+     "datum": "2026-10-18",
+     "frist": "2026-11-15",
+     "aktion": "Überweisen Sie den Gesamtbetrag von 63,08 € und erlassen ein SEPA-Lastschriftmandat.",
+     "aktion_typ": "zahlung",
+     "betrag": "63.08",
+     "aktenzeichen": null
+    }
+   }
+  ]
+ }
+}
