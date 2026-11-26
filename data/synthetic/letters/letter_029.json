@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_029",
+  "letter_type": "mahnung",
+  "absender": "Gertz Versandhandel GmbH",
+  "datum": "2026-11-24",
+  "frist": "2026-12-01",
+  "aktion": "Offenen Gesamtbetrag inklusive Mahngebühr überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "159.06",
+  "aktenzeichen": "57815518",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Erdogan Krause"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Seidelstr. 4-9"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "88645 Gifhorn"
+    },
+    {
+      "type": "EMAIL",
+      "value": "schenkanita@example.com"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

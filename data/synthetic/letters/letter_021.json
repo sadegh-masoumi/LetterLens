@@ -1,0 +1,27 @@
+{
+  "letter_id": "letter_021",
+  "letter_type": "mieterhoehung",
+  "absender": "Hausverwaltung Hahn GmbH",
+  "datum": "2026-11-09",
+  "frist": "2027-01-31",
+  "aktion": "Der Mieterhöhung schriftlich zustimmen",
+  "aktion_typ": "zustimmung",
+  "betrag": "101.65",
+  "aktenzeichen": null,
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Ernst-Otto Hecker"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Pero-Freudenberger-Weg 7-8"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "34789 Bremen"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

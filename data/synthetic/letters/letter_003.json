@@ -1,0 +1,27 @@
+{
+  "letter_id": "letter_003",
+  "letter_type": "mieterhoehung",
+  "absender": "Hausverwaltung Löwer GmbH",
+  "datum": "2026-11-05",
+  "frist": "2027-01-31",
+  "aktion": "Der Mieterhöhung schriftlich zustimmen",
+  "aktion_typ": "zustimmung",
+  "betrag": "76.39",
+  "aktenzeichen": null,
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Ortwin Scholtz"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Fauststraße 9177"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "86488 Lobenstein"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

@@ -1,0 +1,35 @@
+{
+  "letter_id": "letter_007",
+  "letter_type": "finanzamt_belege",
+  "absender": "Finanzamt Köln-Mitte",
+  "datum": "2026-11-18",
+  "frist": "2026-12-18",
+  "aktion": "Belege (Arbeitszimmer) für die Einkommensteuererklärung 2025 einreichen",
+  "aktion_typ": "unterlagen_einreichen",
+  "betrag": null,
+  "aktenzeichen": "214/988/25263",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "H.-Dieter Gertz"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Oestrovskyallee 5-8"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "58771 Brilon"
+    },
+    {
+      "type": "STEUER_ID",
+      "value": "68734295115"
+    },
+    {
+      "type": "STEUERNUMMER",
+      "value": "214/988/25263"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

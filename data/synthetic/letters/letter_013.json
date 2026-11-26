@@ -1,0 +1,35 @@
+{
+  "letter_id": "letter_013",
+  "letter_type": "finanzamt_belege",
+  "absender": "Finanzamt Köln-Mitte",
+  "datum": "2026-11-09",
+  "frist": "2026-12-09",
+  "aktion": "Belege (Kinderbetreuungskosten) für die Einkommensteuererklärung 2025 einreichen",
+  "aktion_typ": "unterlagen_einreichen",
+  "betrag": null,
+  "aktenzeichen": "214/365/69365",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Tomas Hornich"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Klemmplatz 4-1"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "65828 Eisenhüttenstadt"
+    },
+    {
+      "type": "STEUER_ID",
+      "value": "26703593188"
+    },
+    {
+      "type": "STEUERNUMMER",
+      "value": "214/365/69365"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

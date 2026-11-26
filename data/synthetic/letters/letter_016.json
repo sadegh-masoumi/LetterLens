@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_016",
+  "letter_type": "betriebskosten",
+  "absender": "Hausverwaltung Tintzmann GmbH",
+  "datum": "2026-11-07",
+  "frist": null,
+  "aktion": "Keine Handlung erforderlich; Guthaben wird überwiesen",
+  "aktion_typ": "keine",
+  "betrag": "240.54",
+  "aktenzeichen": "M-3623-27",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Heidi Barkholz"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Kallertgasse 48-78"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "50620 Recklinghausen"
+    },
+    {
+      "type": "IBAN",
+      "value": "DE28378495183801253739"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

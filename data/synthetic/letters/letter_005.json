@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_005",
+  "letter_type": "mahnung",
+  "absender": "Briemer Telekommunikation GmbH",
+  "datum": "2026-11-22",
+  "frist": "2026-12-06",
+  "aktion": "Offenen Gesamtbetrag inklusive Mahngebühr überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "235.00",
+  "aktenzeichen": "87500451",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Hartwig Staude"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Lieselotte-Zänker-Weg 9/7"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "28360 Königs Wusterhausen"
+    },
+    {
+      "type": "EMAIL",
+      "value": "germanschaefer@example.net"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_012",
+  "letter_type": "rundfunkbeitrag",
+  "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+  "datum": "2026-10-14",
+  "frist": "2026-11-04",
+  "aktion": "Rückständige Rundfunkbeiträge und Säumniszuschlag überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "63.08",
+  "aktenzeichen": "424 568 931",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Sylvie Adolph"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Benderweg 614"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "21083 Rochlitz"
+    },
+    {
+      "type": "IBAN",
+      "value": "DE83066882811265844093"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

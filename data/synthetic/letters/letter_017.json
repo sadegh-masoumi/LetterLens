@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_017",
+  "letter_type": "mahnung",
+  "absender": "Spieß Elektronik-Onlineshop GmbH",
+  "datum": "2026-11-07",
+  "frist": "2026-11-17",
+  "aktion": "Offenen Gesamtbetrag inklusive Mahngebühr überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "373.30",
+  "aktenzeichen": "29936204",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Nikolaos Jessel"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Trubstr. 510"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "02883 Staßfurt"
+    },
+    {
+      "type": "EMAIL",
+      "value": "xgumprich@example.com"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

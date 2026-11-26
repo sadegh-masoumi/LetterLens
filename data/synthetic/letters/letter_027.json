@@ -1,0 +1,27 @@
+{
+  "letter_id": "letter_027",
+  "letter_type": "mieterhoehung",
+  "absender": "Hausverwaltung Weimer GmbH",
+  "datum": "2026-10-25",
+  "frist": "2026-12-31",
+  "aktion": "Der Mieterhöhung schriftlich zustimmen",
+  "aktion_typ": "zustimmung",
+  "betrag": "98.63",
+  "aktenzeichen": null,
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Sami Mühle"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Gertzstraße 12"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "17695 Borken"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

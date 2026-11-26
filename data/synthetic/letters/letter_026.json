@@ -1,0 +1,35 @@
+{
+  "letter_id": "letter_026",
+  "letter_type": "steuerbescheid",
+  "absender": "Finanzamt Leipzig II",
+  "datum": "2026-10-26",
+  "frist": "2026-11-25",
+  "aktion": "Nachzahlung der Einkommensteuer 2025 überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "1639.08",
+  "aktenzeichen": "231/195/69521",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Thorben Thies"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Agnes-Bloch-Weg 73/88"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "30066 Meiningen"
+    },
+    {
+      "type": "STEUER_ID",
+      "value": "56720719389"
+    },
+    {
+      "type": "STEUERNUMMER",
+      "value": "231/195/69521"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

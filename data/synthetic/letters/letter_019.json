@@ -1,0 +1,35 @@
+{
+  "letter_id": "letter_019",
+  "letter_type": "finanzamt_belege",
+  "absender": "Finanzamt Köln-Mitte",
+  "datum": "2026-11-22",
+  "frist": "2026-12-20",
+  "aktion": "Belege (Werbungskosten) für die Einkommensteuererklärung 2025 einreichen",
+  "aktion_typ": "unterlagen_einreichen",
+  "betrag": null,
+  "aktenzeichen": "214/126/76897",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Peggy Trubin"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Britta-Stiebitz-Ring 96/48"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "98222 Strasburg"
+    },
+    {
+      "type": "STEUER_ID",
+      "value": "75493206197"
+    },
+    {
+      "type": "STEUERNUMMER",
+      "value": "214/126/76897"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

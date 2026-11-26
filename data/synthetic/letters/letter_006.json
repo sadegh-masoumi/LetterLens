@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_006",
+  "letter_type": "rundfunkbeitrag",
+  "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+  "datum": "2026-11-04",
+  "frist": "2026-11-25",
+  "aktion": "Rückständige Rundfunkbeiträge und Säumniszuschlag überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "118.16",
+  "aktenzeichen": "572 532 192",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Heinz-Günther Scholz"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Scheuermannplatz 78"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "32080 Wunsiedel"
+    },
+    {
+      "type": "IBAN",
+      "value": "DE63370283822264686164"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

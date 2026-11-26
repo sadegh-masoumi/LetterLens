@@ -1,0 +1,27 @@
+{
+  "letter_id": "letter_022",
+  "letter_type": "betriebskosten",
+  "absender": "Hausverwaltung Steckel GmbH",
+  "datum": "2026-10-20",
+  "frist": "2026-11-19",
+  "aktion": "Nachzahlung der Betriebskosten überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "130.25",
+  "aktenzeichen": "M-9682-37",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Heidemarie Anders"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Heydrichallee 27/32"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "57699 Vechta"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

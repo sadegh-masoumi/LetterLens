@@ -1,0 +1,27 @@
+{
+  "letter_id": "letter_009",
+  "letter_type": "mieterhoehung",
+  "absender": "Hausverwaltung Schlosser GmbH",
+  "datum": "2026-10-12",
+  "frist": "2026-12-31",
+  "aktion": "Der Mieterhöhung schriftlich zustimmen",
+  "aktion_typ": "zustimmung",
+  "betrag": "51.47",
+  "aktenzeichen": null,
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Wilfriede Austermühle"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Horst-Peter-Barkholz-Ring 91"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "57990 Herford"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

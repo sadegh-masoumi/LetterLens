@@ -1,0 +1,35 @@
+{
+  "letter_id": "letter_014",
+  "letter_type": "steuerbescheid",
+  "absender": "Finanzamt Leipzig II",
+  "datum": "2026-10-21",
+  "frist": "2026-11-21",
+  "aktion": "Nachzahlung der Einkommensteuer 2025 überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "1691.23",
+  "aktenzeichen": "231/114/22080",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Dina Reichmann"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Ferdi-Döring-Ring 71-51"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "15771 Kaiserslautern"
+    },
+    {
+      "type": "STEUER_ID",
+      "value": "52089436783"
+    },
+    {
+      "type": "STEUERNUMMER",
+      "value": "231/114/22080"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

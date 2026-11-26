@@ -1,0 +1,35 @@
+{
+  "letter_id": "letter_002",
+  "letter_type": "steuerbescheid",
+  "absender": "Finanzamt Leipzig II",
+  "datum": "2026-10-12",
+  "frist": "2026-11-14",
+  "aktion": "Nachzahlung der Einkommensteuer 2025 überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "1084.90",
+  "aktenzeichen": "231/182/24514",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Anny Roht"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Mielcarekplatz 1/6"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "76169 Chemnitz"
+    },
+    {
+      "type": "STEUER_ID",
+      "value": "41705332684"
+    },
+    {
+      "type": "STEUERNUMMER",
+      "value": "231/182/24514"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

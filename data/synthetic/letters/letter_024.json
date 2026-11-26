@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_024",
+  "letter_type": "rundfunkbeitrag",
+  "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+  "datum": "2026-11-07",
+  "frist": "2026-11-21",
+  "aktion": "Rückständige Rundfunkbeiträge und Säumniszuschlag überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "118.16",
+  "aktenzeichen": "492 412 291",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Raisa Etzold"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Natalja-Pölitz-Ring 7/1"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "98281 Fürstenwalde"
+    },
+    {
+      "type": "IBAN",
+      "value": "DE22918276116603304284"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

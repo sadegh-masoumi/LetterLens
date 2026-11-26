@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_011",
+  "letter_type": "mahnung",
+  "absender": "Pechel Fitnessstudios GmbH",
+  "datum": "2026-11-10",
+  "frist": "2026-11-24",
+  "aktion": "Offenen Gesamtbetrag inklusive Mahngebühr überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "322.07",
+  "aktenzeichen": "76727300",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Brit Schomber"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Birgitt-Bender-Allee 6/9"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "00370 Sömmerda"
+    },
+    {
+      "type": "EMAIL",
+      "value": "ernestinelangern@example.org"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

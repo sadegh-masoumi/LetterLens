@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_030",
+  "letter_type": "rundfunkbeitrag",
+  "absender": "ARD ZDF Deutschlandradio Beitragsservice",
+  "datum": "2026-10-18",
+  "frist": "2026-11-15",
+  "aktion": "Rückständige Rundfunkbeiträge und Säumniszuschlag überweisen",
+  "aktion_typ": "zahlung",
+  "betrag": "63.08",
+  "aktenzeichen": "421 383 702",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Semra Lehmann"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Stadelmannallee 95/46"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "68669 Gifhorn"
+    },
+    {
+      "type": "IBAN",
+      "value": "DE36896501332796726835"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}

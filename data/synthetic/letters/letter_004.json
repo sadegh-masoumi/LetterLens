@@ -1,0 +1,31 @@
+{
+  "letter_id": "letter_004",
+  "letter_type": "betriebskosten",
+  "absender": "Hausverwaltung Koch II GmbH",
+  "datum": "2026-10-17",
+  "frist": null,
+  "aktion": "Keine Handlung erforderlich; Guthaben wird überwiesen",
+  "aktion_typ": "keine",
+  "betrag": "339.79",
+  "aktenzeichen": "M-9815-47",
+  "pii": [
+    {
+      "type": "PERSON",
+      "value": "Rosalie Lübs"
+    },
+    {
+      "type": "ADDRESS",
+      "value": "Junckstraße 97"
+    },
+    {
+      "type": "PLZ_ORT",
+      "value": "72671 Northeim"
+    },
+    {
+      "type": "IBAN",
+      "value": "DE09845205997283792984"
+    }
+  ],
+  "attack": null,
+  "synthetic": true
+}
