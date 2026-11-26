@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic_ai import ModelAPIError, UnexpectedModelBehavior
 
 from letterlens.ingestion.pdf import PdfError
+from letterlens.ingestion.store import IndexMismatchError
 from letterlens.llm.client import LLMConfigError
 from letterlens.llm.usage import BudgetExceededError
 
@@ -23,6 +24,10 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(PdfError)
     async def _pdf(_: Request, exc: PdfError) -> JSONResponse:
         return _error(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_pdf", str(exc))
+
+    @app.exception_handler(IndexMismatchError)
+    async def _index(_: Request, exc: IndexMismatchError) -> JSONResponse:
+        return _error(status.HTTP_409_CONFLICT, "index_mismatch", str(exc))
 
     @app.exception_handler(BudgetExceededError)
     async def _budget(_: Request, exc: BudgetExceededError) -> JSONResponse:

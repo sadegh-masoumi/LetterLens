@@ -8,6 +8,7 @@ from fastapi import FastAPI, Response, status
 from pydantic import BaseModel
 
 from letterlens import __version__, db
+from letterlens.api.ask import router as ask_router
 from letterlens.api.errors import install_error_handlers
 from letterlens.api.letters import router as letters_router
 from letterlens.config import get_settings
@@ -48,6 +49,7 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(letters_router)
+    app.include_router(ask_router)
     install_error_handlers(app)
     return app
 

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction clean
+.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction fetch ingest check-reference clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -46,6 +46,16 @@ letters: ## Regenerate the synthetic letters (deterministic)
 
 eval-extraction: ## Field accuracy of letter extraction, gemini vs ollama (cached)
 	uv run python scripts/run_eval.py extraction
+
+fetch: ## Download confirmed public sources (data/sources.yaml) into data/raw/
+	uv run python scripts/fetch_corpus.py
+
+INDEX ?= section_1600
+ingest: ## Chunk + embed the public corpus into INDEX (incremental), e.g. make ingest INDEX=recursive_800_100
+	uv run python -m letterlens.ingestion --index $(INDEX)
+
+check-reference: ## Phase 2 acceptance: reference question x 3 languages x 4 runs (real LLM calls)
+	uv run python scripts/check_reference.py
 
 clean: ## Remove caches
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov

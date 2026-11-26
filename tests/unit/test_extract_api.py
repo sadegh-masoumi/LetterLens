@@ -7,33 +7,50 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic_ai import ModelServerError
 
-from letterlens.api.letters import get_llm_client
+from letterlens.api.deps import get_letter_store, get_llm_client
 from letterlens.api.main import create_app
+from letterlens.letters.store import InMemoryLetterStore
 from letterlens.llm.client import LLMClient
 from tests.fakes import REFERENCE_BRIEF, ScriptedModel, fake_settings, make_client
 
 LETTER = Path(__file__).resolve().parents[2] / "data" / "synthetic" / "letters" / "letter_001.pdf"
+ALICE = {"X-User-Id": "alice"}
 
 
-def api_with(client: LLMClient) -> TestClient:
+def api_with(client: LLMClient, letters: InMemoryLetterStore | None = None) -> TestClient:
     app = create_app()
     app.dependency_overrides[get_llm_client] = lambda: client
+    store = letters if letters is not None else InMemoryLetterStore()
+    app.dependency_overrides[get_letter_store] = lambda: store
     return TestClient(app)
 
 
-def upload(api: TestClient, data: bytes, name: str = "brief.pdf") -> Any:
+def upload(api: TestClient, data: bytes, name: str = "brief.pdf", headers: Any = ALICE) -> Any:
     # TestClient returns an httpx2 Response (transitive dependency); keep the type loose.
-    return api.post("/letters/extract", files={"file": (name, data, "application/pdf")})
+    return api.post(
+        "/letters/extract", files={"file": (name, data, "application/pdf")}, headers=headers
+    )
 
 
-def test_extract_returns_brief_and_meta(tmp_path: Path) -> None:
-    api = api_with(make_client(tmp_path, ScriptedModel(REFERENCE_BRIEF)))
+def test_extract_returns_brief_meta_and_stores_letter(tmp_path: Path) -> None:
+    letters = InMemoryLetterStore()
+    api = api_with(make_client(tmp_path, ScriptedModel(REFERENCE_BRIEF)), letters)
     r = upload(api, LETTER.read_bytes())
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["brief"]["frist"] == "2026-12-15"
     assert body["meta"]["prompt"] == "extract_letter.v1"
-    assert body["meta"]["cached"] is False
+    stored = next(iter(letters.letters.values()))
+    assert str(stored.id) == body["letter_id"] and stored.owner == "alice"
+
+
+@pytest.mark.parametrize(
+    ("headers", "code"),
+    [({}, 401), ({"X-User-Id": "public"}, 400), ({"X-User-Id": "Robert'); DROP"}, 400)],
+)
+def test_user_header_required_and_validated(tmp_path: Path, headers: Any, code: int) -> None:
+    api = api_with(make_client(tmp_path, ScriptedModel(REFERENCE_BRIEF)))
+    assert upload(api, LETTER.read_bytes(), headers=headers).status_code == code
 
 
 def test_non_pdf_is_422(tmp_path: Path) -> None:
@@ -69,11 +86,12 @@ def test_provider_failure_is_502_without_internals(tmp_path: Path) -> None:
 
 
 def test_missing_model_config_is_503(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    # Use the real dependency (no override), with settings that lack a model ID.
+    # Use the real LLM dependency (no override), with settings that lack a model ID.
     monkeypatch.setattr(
-        "letterlens.api.letters.get_settings", lambda: fake_settings(tmp_path, llm_model_dev="")
+        "letterlens.api.deps.get_settings", lambda: fake_settings(tmp_path, llm_model_dev="")
     )
-    api = TestClient(create_app())
-    r = upload(api, LETTER.read_bytes())
+    app = create_app()
+    app.dependency_overrides[get_letter_store] = InMemoryLetterStore
+    r = upload(TestClient(app), LETTER.read_bytes())
     assert r.status_code == 503
     assert r.json()["error"] == "llm_not_configured"
