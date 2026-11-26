@@ -1,0 +1,103 @@
+# Public knowledge base for LetterLens (spec 5.1).
+# scripts/fetch_corpus.py downloads ONLY entries with `confirmed: true`.
+#
+# Statutes: German federal law from gesetze-im-internet.de (official XML,
+# one zip per law, checked 2026-11-26: ao_1977, bgb, betrkv return HTTP 200).
+# Statutes are amtliche Werke (§ 5 Abs. 1 UrhG) and may be used freely;
+# the owner pre-confirmed them on 2026-11-26.
+#
+# Each entry is one document = a group of related sections of one law.
+
+statute_licence: &statute "Amtliches Werk, § 5 Abs. 1 UrhG (gemeinfrei)"
+
+sources:
+  # --- Abgabenordnung (AO) ---------------------------------------------------
+  - {id: ao_mitwirkung, law: ao_1977, abbr: AO, sections: ["90", "92", "93", "97"],
+     title: "AO – Mitwirkungspflichten, Auskunft, Vorlage von Urkunden",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_fristen, law: ao_1977, abbr: AO, sections: ["108", "109", "110"],
+     title: "AO – Fristen, Fristverlängerung, Wiedereinsetzung",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_bekanntgabe, law: ao_1977, abbr: AO, sections: ["122", "124"],
+     title: "AO – Bekanntgabe und Wirksamkeit von Verwaltungsakten",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_aenderung, law: ao_1977, abbr: AO, sections: ["129", "172", "173"],
+     title: "AO – Berichtigung und Änderung von Steuerbescheiden",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_steuererklaerung, law: ao_1977, abbr: AO, sections: ["149", "150", "152"],
+     title: "AO – Abgabe der Steuererklärung, Verspätungszuschlag",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_festsetzung, law: ao_1977, abbr: AO, sections: ["155", "157", "164", "165"],
+     title: "AO – Steuerfestsetzung, Vorbehalt der Nachprüfung, vorläufige Festsetzung",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_schaetzung, law: ao_1977, abbr: AO, sections: ["158", "162"],
+     title: "AO – Beweiskraft der Buchführung, Schätzung von Besteuerungsgrundlagen",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_zahlung, law: ao_1977, abbr: AO, sections: ["220", "222", "224", "227"],
+     title: "AO – Fälligkeit, Stundung, Zahlung, Erlass",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_saeumnis, law: ao_1977, abbr: AO, sections: ["233", "233a", "240"],
+     title: "AO – Verzinsung und Säumniszuschläge",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_vollstreckung, law: ao_1977, abbr: AO, sections: ["249", "254", "259"],
+     title: "AO – Vollstreckung, Voraussetzungen, Mahnung",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_zwangsmittel, law: ao_1977, abbr: AO, sections: ["328", "329", "332"],
+     title: "AO – Zwangsmittel, Zwangsgeld, Androhung",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: ao_einspruch, law: ao_1977, abbr: AO, sections: ["347", "350", "355", "357", "361", "367"],
+     title: "AO – Einspruch, Einspruchsfrist, Aussetzung der Vollziehung",
+     type: statute, licence: *statute, confirmed: true}
+
+  # --- Bürgerliches Gesetzbuch (BGB) ----------------------------------------
+  - {id: bgb_verzug, law: bgb, abbr: BGB, sections: ["247", "271", "286", "288"],
+     title: "BGB – Basiszinssatz, Leistungszeit, Verzug, Verzugszinsen",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: bgb_mietvertrag, law: bgb, abbr: BGB, sections: ["535", "536"],
+     title: "BGB – Mietvertrag, Mietminderung",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: bgb_kaution, law: bgb, abbr: BGB, sections: ["551"],
+     title: "BGB – Mietsicherheit (Kaution)",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: bgb_betriebskosten, law: bgb, abbr: BGB, sections: ["556", "556a", "560"],
+     title: "BGB – Betriebskosten, Abrechnung, Veränderungen",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: bgb_mieterhoehung, law: bgb, abbr: BGB, sections: ["557", "558", "558a", "558b", "558c", "558d"],
+     title: "BGB – Mieterhöhung bis zur ortsüblichen Vergleichsmiete",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: bgb_modernisierung, law: bgb, abbr: BGB, sections: ["555b", "559"],
+     title: "BGB – Modernisierung und Mieterhöhung nach Modernisierung",
+     type: statute, licence: *statute, confirmed: true}
+  - {id: bgb_kuendigung, law: bgb, abbr: BGB, sections: ["568", "573", "573c"],
+     title: "BGB – Kündigung von Wohnraum",
+     type: statute, licence: *statute, confirmed: true}
+
+  # --- Betriebskostenverordnung (BetrKV) -------------------------------------
+  - {id: betrkv, law: betrkv, abbr: BetrKV, sections: ["1", "2"],
+     title: "BetrKV – Betriebskosten und Aufstellung der Betriebskosten",
+     type: statute, licence: *statute, confirmed: true}
+
+  # --- Merkblätter / brochures (need owner review) ---------------------------
+  # Not downloaded until the owner sets `confirmed: true`. URLs checked with a
+  # HEAD request on 2026-11-26 (HTTP 200, application/pdf). Brochures are
+  # probably "andere amtliche Werke" (§ 5 Abs. 2 UrhG: published by an authority
+  # for general information), but that is not certain - please check.
+  # Searched but NOT listed: Rundfunkbeitrag PDFs on rundfunkbeitrag.de (the
+  # links found returned 404) and an official Einspruch-Merkblatt (none found;
+  # only third-party guides, which we do not use).
+  - id: bmj_mietrecht
+    type: pdf
+    title: "BMJ – Mietrecht (Broschüre des Bundesministeriums der Justiz)"
+    url: "https://www.Dortmund.de/dortmund/projekte/rathaus/verwaltung/amt-fuer-wohnen/downloads/mietrecht/mietrecht.pdf"
+    licence: >-
+      Federal brochure, hosted by Stadt Dortmund (1.5 MB). Edition/date unverified;
+      reuse terms not stated in the search result. Check the imprint before confirming.
+    confirmed: false
+  - id: by_tipps_mieter_vermieter
+    type: pdf
+    title: "Bayerisches Justizministerium – Tipps für Mieter und Vermieter (Stand Februar 2023)"
+    url: "https://www.bayern.verfassungsgerichtshof.de/media/pdf/broschueren/tipps_f%C3%BCr_mieter_und_vermieter_bf_stand_februar_2023.pdf"
+    licence: >-
+      State brochure (Bavaria), 5 MB, February 2023 (may predate later BGB changes).
+      Reuse terms not verified. Check the imprint before confirming.
+    confirmed: false

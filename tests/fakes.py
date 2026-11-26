@@ -81,3 +81,43 @@ def make_client(
         model_factory=model_factory,
         sleep=(sleeps.append if sleeps is not None else None),
     )
+
+
+class FakeEmbedder:
+    """Deterministic bag-of-words embedder (hashing trick), 1024 dims, no model download.
+
+    Texts sharing words get similar vectors, so retrieval tests are meaningful.
+    """
+
+    model_name = "fake-embedder"
+    dims = 1024
+
+    def _vec(self, text: str) -> list[float]:
+        import hashlib
+        import math
+        import re
+
+        v = [0.0] * self.dims
+        for word in re.findall(r"\w+", text.lower()):
+            h = int(hashlib.md5(word.encode()).hexdigest(), 16)
+            v[h % self.dims] += 1.0
+        norm = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / norm for x in v]
+
+    async def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return [self._vec(t) for t in texts]
+
+    async def embed_query(self, text: str) -> list[float]:
+        return self._vec(text)
+
+
+class KeywordReranker:
+    """Scores passages by word overlap with the query (stands in for the cross-encoder)."""
+
+    model_name = "keyword-reranker"
+
+    async def score(self, query: str, passages: list[str]) -> list[float]:
+        import re
+
+        q = set(re.findall(r"\w+", query.lower()))
+        return [len(q & set(re.findall(r"\w+", p.lower()))) / (len(q) or 1) for p in passages]
