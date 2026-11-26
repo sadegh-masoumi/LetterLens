@@ -9,7 +9,7 @@ Full spec: `PROJECT_SPEC.md` (source of truth). The project is called **LetterLe
 3. **Owner** is an experienced backend engineer, new to LLM tooling. Don't explain Docker/Postgres/FastAPI basics; do explain every LLM concept and non-obvious design choice.
 4. **Core mechanisms by hand** (chunking, hybrid retrieval, RRF, eval metrics) in plain readable Python. Frameworks only where they add value (Pydantic AI, LangGraph, MCP SDK, Presidio, Langfuse).
 5. **Check current official docs** before using LangGraph, Pydantic AI, `mcp`, Langfuse, `google-genai`, Presidio. Pin exact versions (`uv add --bounds exact`). Never invent model IDs; they live in config only.
-6. **Small Conventional Commits** in English. Never commit secrets, `.env`, real personal documents, or PDFs without a confirmed licence.
+6. **Claude never runs `git commit` (or push).** The owner commits. When work is ready, list the files to stage and propose small Conventional Commit messages in English (`feat(retrieval): add RRF fusion`), then ask the owner to commit. Never suggest committing secrets, `.env`, real personal documents, or PDFs without a confirmed licence.
 7. **Ask when unsure**; propose alternatives instead of silently deviating.
 8. **Cost:** every paid API call goes through the shared LLM client (token/cost logging, `DAILY_TOKEN_BUDGET`). Eval runs use the response cache.
 
@@ -25,6 +25,8 @@ make lint       # ruff check + ruff format --check + mypy
 make fmt        # auto-fix
 make run        # API on :8000 (uvicorn --reload)
 make ui         # Streamlit on :8501
+make letters    # regenerate data/synthetic/letters (seeded)
+make eval-extraction  # extraction accuracy gemini vs ollama -> eval/results/extraction.md
 ```
 
 ## Where things live
@@ -33,7 +35,12 @@ make ui         # Streamlit on :8501
 - `src/letterlens/db/` — psycopg helpers; `db/migrate.py` is the migration runner. Migrations are immutable once applied: add a new numbered file.
 - `src/letterlens/api/main.py` — FastAPI app factory; `/health` (liveness), `/health/ready` (DB).
 - `src/letterlens/ui/app.py` — Streamlit.
-- Other subpackages (`llm`, `letters`, `ingestion`, `retrieval`, `generation`, `agent`, `mcp_server`, `guardrails`, `security`, `observability`) are filled in their phases.
+- `src/letterlens/llm/client.py` — **the only way to call an LLM**: budget guard, cache, concurrency + RPM pacing, retry/backoff, usage logging (`llm_calls` table). `pricing.py` reads `llm_prices.toml`.
+- `src/letterlens/prompts.py` — loads `prompts/<name>.v<N>.md`; prompt tag + text hash are part of the cache key.
+- `src/letterlens/letters/` — `Brief` model (`models.py`), `extraction.py`, hand-written metrics (`evaluation.py`). `api/letters.py` = `POST /letters/extract`; `api/errors.py` maps errors to HTTP codes.
+- `src/letterlens/ingestion/pdf.py` — PDF → text (PyMuPDF).
+- `scripts/generate_letters.py`, `scripts/run_eval.py`; tests use `tests/fakes.py` (Pydantic AI `FunctionModel`, no network).
+- Other subpackages (`retrieval`, `generation`, `agent`, `mcp_server`, `guardrails`, `security`, `observability`) are filled in their phases.
 - `prompts/` versioned prompt files (`name.vN.md`) — never inline long prompts.
 - `tests/unit` (no network, no DB), `tests/integration` (marker `db`), `tests/security`. Marker `llm` = real API calls, opt-in.
 - `notes/` (Persian learning notes) and `outbox/`, `data/raw/` are gitignored.
