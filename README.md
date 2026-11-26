@@ -18,8 +18,8 @@ It is a portfolio project that demonstrates LLM APIs with structured output, RAG
 | Phase | Topic | Status |
 |---|---|---|
 | 0 | Foundation (repo, config, API, DB, CI) | ✅ done |
-| 1 | LLM layer and letter extraction | ✅ done, awaiting review |
-| 2 | Ingestion and hybrid retrieval | ⏳ |
+| 1 | LLM layer and letter extraction | ✅ done |
+| 2 | Ingestion and hybrid retrieval | ✅ done, awaiting review |
 | 3 | Evaluation and observability | ⏳ |
 | 4 | Agent, MCP, human-in-the-loop | ⏳ |
 | 5 | Security and guardrails | ⏳ |
@@ -46,6 +46,20 @@ make letters           # regenerate the 30 synthetic letters (deterministic)
 make eval-extraction   # gemini vs ollama field accuracy -> eval/results/extraction.md
 ```
 
+Phase 2 (knowledge base and `/ask`). The first ingest downloads two local models (~4.5 GB, BAAI/bge-m3 and bge-reranker-v2-m3) and runs them on Apple `mps`:
+
+```bash
+make fetch                       # official statute XML (AO, BGB, BetrKV) -> data/raw/
+make ingest                      # chunk + embed into the default index section_1600 (~15 s)
+make run
+curl -H "X-User-Id: alice" -F "file=@data/synthetic/letters/letter_001.pdf" localhost:8000/letters/extract
+curl -H "X-User-Id: alice" -H "Content-Type: application/json" localhost:8000/ask \
+     -d '{"question": "Bis wann muss ich reagieren, und was passiert, wenn ich die Belege nicht schicke?", "letter_id": "<id from above>"}'
+make check-reference             # acceptance check: the reference question, 3 languages x 4 runs
+```
+
+`X-User-Id` is a demo identity (no real auth, by design); every query is restricted to public chunks plus the caller's own in SQL.
+
 > **Do not upload real letters yet.** PII masking arrives in Phase 5, and on the free tier Google may use submitted content.
 
 `make help` lists all targets. Configuration is via environment variables; see [`.env.example`](.env.example).
@@ -56,6 +70,9 @@ _Diagram follows in Phase 6._ Current pieces:
 
 - **API:** FastAPI (`src/letterlens/api`), `/health` for liveness, `/health/ready` checks Postgres, `POST /letters/extract` turns a PDF letter into a structured `Brief`.
 - **LLM layer:** `src/letterlens/llm/client.py` is the only path to an LLM (Gemini via Pydantic AI, or local Ollama). It enforces a daily token budget, caches responses on disk, limits concurrency and requests per minute, retries transient errors with exponential backoff, and logs tokens/cost/latency to the `llm_calls` table. Prompts are versioned files in `prompts/`.
+- **Knowledge base:** 20 documents (64 sections of AO, BGB and BetrKV) from the official XML at gesetze-im-internet.de, listed in [`data/sources.yaml`](data/sources.yaml). Hand-written chunkers (fixed, recursive, section-aware), bge-m3 embeddings (local) or Gemini embeddings, incremental ingestion by content hash.
+- **Retrieval:** query rewriting (question → 1–3 formal German queries + its language) → for each query, pgvector HNSW search and Postgres full-text search, both filtered by owner in SQL → Reciprocal Rank Fusion (hand-written) → cross-encoder re-ranking (bge-reranker-v2-m3) → top 6, round-robin per information need.
+- **Answers:** grounded in the retrieved excerpts only; the model cites excerpt numbers and the server renders `[source, S. page, § section]` labels, dropping invented numbers. Unsupported parts are answered with "Dazu enthalten die Quellen keine Angaben."
 - **Database:** PostgreSQL 17 with `pgvector`. Plain SQL migrations in `migrations/`, applied in order and checksummed.
 - **UI:** Streamlit (`src/letterlens/ui`), placeholder for now.
 - **CI:** GitHub Actions runs ruff, mypy, migrations and pytest against a pgvector service container.
@@ -67,6 +84,20 @@ Design decisions are recorded as ADRs in [`docs/decisions/`](docs/decisions/).
 LetterLens is designed with DSGVO in mind. Only masked text and synthetic letters are sent to cloud LLM providers. On free tiers, providers may use submitted content to improve their services. An **offline mode** (Ollama + local embeddings) that sends nothing outside the machine is planned for Phase 6.
 
 ## Results
+
+### Reference question (Phase 2 acceptance)
+
+*"Bis wann muss ich reagieren, und was passiert, wenn ich die Belege nicht schicke?"* about the synthetic Finanzamt Mainz letter, asked in German, English and Persian, 4 runs each (`make check-reference`). A run passes if § 162 AO (2) is in the retrieved context, the answer cites § 162 AO, and it states the deadline 15.12.2026.
+
+| configuration | passed |
+|---|---|
+| `section_800`, no query rewriting | not run formally: in spot checks § 162 AO was not in the top results for the German question |
+| `section_800` + query rewriting | 1 / 9 (German only; § 162's general rule sat in a small chunk that lost to its special cases) |
+| `section_1600` + rewriting + per-need round-robin (final) | **11 / 12** (de 4/4, en 4/4, fa 3/4) |
+
+Example answer (English question): *"According to your letter from Finanzamt Mainz, you must submit the requested receipts (Belege) by December 15, 2026. If you fail to provide sufficient clarification or violate your duty to cooperate, the tax office must estimate the taxation bases [ao_schaetzung, § 162 AO]."*
+
+What did not work at first, and why: the question shares no words with the statute ("Belege nicht schicken" vs. "Mitwirkungspflicht", "schätzen"), so full-text search found nothing and the cross-encoder scored § 162 at 0.04. LLM query decomposition with concept hints fixed retrieval; larger section chunks kept § 162's general rule together; an explicit answer language stopped the model from answering English and Persian questions in German. One question is not an evaluation: the golden dataset and the chunker × size × reranker × embedder grid follow in Phase 3.
 
 ### Letter extraction (Phase 1)
 

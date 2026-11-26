@@ -27,6 +27,9 @@ make run        # API on :8000 (uvicorn --reload)
 make ui         # Streamlit on :8501
 make letters    # regenerate data/synthetic/letters (seeded)
 make eval-extraction  # extraction accuracy gemini vs ollama -> eval/results/extraction.md
+make fetch      # download confirmed sources (data/sources.yaml) -> data/raw/
+make ingest INDEX=section_1600   # chunk + embed (incremental); `_gemini` suffix = Gemini embeddings
+make check-reference  # Phase 2 acceptance: reference question x 3 languages x 4 runs (real LLM)
 ```
 
 ## Where things live
@@ -39,8 +42,13 @@ make eval-extraction  # extraction accuracy gemini vs ollama -> eval/results/ext
 - `src/letterlens/prompts.py` — loads `prompts/<name>.v<N>.md`; prompt tag + text hash are part of the cache key.
 - `src/letterlens/letters/` — `Brief` model (`models.py`), `extraction.py`, hand-written metrics (`evaluation.py`). `api/letters.py` = `POST /letters/extract`; `api/errors.py` maps errors to HTTP codes.
 - `src/letterlens/ingestion/pdf.py` — PDF → text (PyMuPDF).
+- `src/letterlens/llm/guard.py` — `CallGuard`: budget, pacing, retry, usage logging for chat **and** embedding calls.
+- `src/letterlens/ingestion/` — `sources.py` (sources.yaml), `documents.py` (statute XML + PDF loaders, cleaning), `chunkers.py` (Fixed/Recursive/Section), `embedders.py` (bge-m3 local, Gemini), `store.py` (SQL), `pipeline.py` (incremental), `__main__.py` (CLI).
+- `src/letterlens/retrieval/` — `search.py` (vector + FTS, owner filter in SQL), `fusion.py` (RRF), `reranker.py` (cross-encoder), `retriever.py` (multi-query, round-robin top-n).
+- `src/letterlens/generation/answer.py` — query rewrite, grounded answer, citation numbers → labels. `api/ask.py` = `POST /ask`, `GET /chunks/{id}`; `api/deps.py` = `X-User-Id` + lazily created services.
+- Local models are public; `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` is set in code (a stale HF token on the machine breaks downloads).
 - `scripts/generate_letters.py`, `scripts/run_eval.py`; tests use `tests/fakes.py` (Pydantic AI `FunctionModel`, no network).
-- Other subpackages (`retrieval`, `generation`, `agent`, `mcp_server`, `guardrails`, `security`, `observability`) are filled in their phases.
+- Other subpackages (`agent`, `mcp_server`, `guardrails`, `security`, `observability`) are filled in their phases.
 - `prompts/` versioned prompt files (`name.vN.md`) — never inline long prompts.
 - `tests/unit` (no network, no DB), `tests/integration` (marker `db`), `tests/security`. Marker `llm` = real API calls, opt-in.
 - `notes/` (Persian learning notes) and `outbox/`, `data/raw/` are gitignored.
