@@ -1,0 +1,63 @@
+"""Application settings.
+
+Every model ID, device, budget and feature flag is read from the environment
+(or a local `.env` file). Nothing model-specific is hard-coded elsewhere.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        # `GOOGLE_API_KEY=` in .env means "not set", not "empty string".
+        env_ignore_empty=True,
+    )
+
+    # --- LLM -----------------------------------------------------------------
+    google_api_key: SecretStr | None = None
+    llm_provider: Literal["gemini", "ollama"] = "gemini"
+    # Model IDs are deliberately empty by default: they are chosen from the
+    # current provider model list in Phase 1 and only ever live in config.
+    llm_model_dev: str = ""
+    llm_model_eval: str = ""
+    ollama_host: str = "http://localhost:11434"
+    ollama_model: str = ""
+
+    # --- Embeddings and re-ranking -------------------------------------------
+    embedder: Literal["local", "gemini"] = "local"
+    embed_model_local: str = "BAAI/bge-m3"
+    rerank_enabled: bool = True
+    rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    torch_device: Literal["mps", "cuda", "cpu"] = "mps"
+
+    # --- Storage -------------------------------------------------------------
+    database_url: str = "postgresql://letterlens:letterlens@localhost:5432/letterlens"
+
+    # --- Observability -------------------------------------------------------
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_host: str = "https://cloud.langfuse.com"
+    otel_exporter_otlp_endpoint: str | None = None
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    # --- Cost control and feature flags --------------------------------------
+    daily_token_budget: int = Field(default=2_000_000, gt=0)
+    offline_mode: bool = False
+
+    # --- UI ------------------------------------------------------------------
+    api_base_url: str = "http://localhost:8000"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return the process-wide settings (cached; call `get_settings.cache_clear()` in tests)."""
+    return Settings()

@@ -1,0 +1,21 @@
+# Phase 0: Postgres + pgvector only. api/ui services and the "langfuse" profile
+# are added in later phases (see PROJECT_SPEC.md, Phase 3 and 6).
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_USER: letterlens
+      POSTGRES_PASSWORD: letterlens
+      POSTGRES_DB: letterlens
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U letterlens -d letterlens"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

@@ -1,0 +1,62 @@
+[project]
+name = "letterlens"
+version = "0.1.0"
+description = "Assistant for understanding German official letters (Behördenbriefe): RAG with citations, agents with human approval, guardrails."
+authors = [
+    { name = "mohammad sadegh masoumi", email = "sadegh.masoumi.ms@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.0",
+    "httpx==0.28.1",
+    "psycopg[binary,pool]==3.3.9",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.3",
+    "streamlit==1.67.0",
+    "uvicorn[standard]==0.54.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.18,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "N"]
+ignore = [
+    "PLR2004", # magic values are fine in tests and thresholds
+    "PLR0913", # some pipeline functions legitimately take many args
+    "RUF001",  # German/Persian text contains "ambiguous" unicode on purpose
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLC0415"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "llm: calls a real LLM API (opt-in, costs tokens)",
+    "db: needs a running Postgres (make up)",
+]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src", "tests"]
+# Lenient on purpose (spec): catch real errors, don't fight third-party stubs.
+ignore_missing_imports = true
+check_untyped_defs = true
+warn_unused_ignores = true

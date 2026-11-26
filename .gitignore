@@ -1,0 +1,28 @@
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Data that must never be committed
+data/raw/
+outbox/
+notes/
+.cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

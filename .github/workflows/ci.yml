@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.7-pg17
+        env:
+          POSTGRES_USER: letterlens
+          POSTGRES_PASSWORD: letterlens
+          POSTGRES_DB: letterlens
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U letterlens -d letterlens"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgresql://letterlens:letterlens@localhost:5432/letterlens
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Mypy
+        run: uv run mypy
+      - name: Migrate
+        run: uv run python -m letterlens.db.migrate
+      - name: Pytest (no LLM)
+        run: uv run pytest -m "not llm"
