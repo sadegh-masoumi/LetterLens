@@ -1,66 +1,55 @@
-"""The one place where the application talks to an LLM.
+"""The one place where the application talks to a chat LLM.
 
-Every paid call goes through `LLMClient.run_structured`, which adds, in order:
-
-1. **budget guard**: refuse the call if today's tokens >= DAILY_TOKEN_BUDGET;
-2. **cache lookup**: (model, prompt, schema, input) -> stored answer, if enabled;
-3. **concurrency limit + requests-per-minute pacing** (free-tier rate limits);
-4. **retry with exponential backoff + jitter** for transient errors only;
-5. **usage logging**: tokens, cost, latency, attempts -> UsageStore.
+`LLMClient.run_structured` = response cache + `CallGuard` (budget, pacing,
+retry, usage logging; see `guard.py`) + Pydantic AI structured output.
 
 Pydantic AI does the actual request and validates the answer against our
-Pydantic model (structured output). We keep retries in *this* layer and turn
-off the SDK's own retries, so there is exactly one retry policy to reason about.
+Pydantic model. We turn off the SDK's own retries, so the guard is the only
+retry policy to reason about.
 """
 
 from __future__ import annotations
 
-import asyncio
 import json
-import logging
 import os
-import random
-import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal, TypeVar
 
 from pydantic import BaseModel, TypeAdapter
-from pydantic_ai import (
-    Agent,
-    ModelAPIError,
-    ModelConnectionError,
-    ModelRateLimitError,
-    ModelServerError,
-    ModelSettings,
-    ModelUnavailableError,
-    NativeOutput,
-)
+from pydantic_ai import Agent, ModelSettings, NativeOutput
 from pydantic_ai.models import Model
 
 from letterlens.config import Settings
 from letterlens.llm.cache import CacheEntry, ResponseCache, cache_key
+from letterlens.llm.guard import (
+    RETRYABLE,
+    CallGuard,
+    Provider,
+    RequestPacer,
+    backoff_delay,
+)
 from letterlens.llm.pricing import PriceTable
-from letterlens.llm.usage import BudgetExceededError, UsageRecord, UsageStore
+from letterlens.llm.usage import UsageRecord, UsageStore
 from letterlens.prompts import Prompt
 
 # Pydantic AI prints an advertising banner on first use; keep logs clean.
 os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 
-log = logging.getLogger(__name__)
+__all__ = [
+    "RETRYABLE",
+    "LLMClient",
+    "LLMConfigError",
+    "LLMResult",
+    "RequestPacer",
+    "backoff_delay",
+    "build_model",
+    "model_id_for",
+    "resolve_provider",
+]
 
 T = TypeVar("T", bound=BaseModel)
-Provider = Literal["gemini", "ollama"]
 Role = Literal["dev", "eval"]
-
-# Transient failures worth retrying. Auth errors, unknown models, exhausted
-# daily quotas and invalid requests are *not* retried: waiting will not help.
-RETRYABLE: tuple[type[Exception], ...] = (
-    ModelRateLimitError,  # HTTP 429 (per-minute limit)
-    ModelServerError,  # HTTP 5xx
-    ModelUnavailableError,  # 503 / overloaded
-    ModelConnectionError,  # network problems and timeouts
-)
 
 
 class LLMConfigError(RuntimeError):
@@ -111,41 +100,6 @@ def build_model(settings: Settings, provider: Provider, model_id: str) -> Model:
     )
 
 
-class RequestPacer:
-    """Spaces request *starts* at least 60/rpm seconds apart (rpm=0: no pacing).
-
-    A token bucket would allow short bursts; for a free tier with a small,
-    unknown limit, strict spacing is simpler and safer.
-    """
-
-    def __init__(self, rpm: int) -> None:
-        self._interval = 60.0 / rpm if rpm > 0 else 0.0
-        self._next_start = 0.0
-        self._lock = asyncio.Lock()
-
-    async def wait(self) -> None:
-        if self._interval == 0:
-            return
-        async with self._lock:
-            now = time.monotonic()
-            delay = self._next_start - now
-            if delay > 0:
-                await asyncio.sleep(delay)
-            self._next_start = max(now, self._next_start) + self._interval
-
-
-def backoff_delay(attempt: int, base_s: float, retry_after: float | None = None) -> float:
-    """Exponential backoff with full jitter: random(0, base * 2^(attempt-1)).
-
-    If the provider told us how long to wait (Retry-After), we respect it.
-    Jitter spreads out retries from parallel workers so they do not hit the
-    API again at the same instant ("thundering herd").
-    """
-    if retry_after is not None and retry_after > 0:
-        return retry_after
-    return random.uniform(0, base_s * 2 ** (attempt - 1))
-
-
 class LLMClient:
     def __init__(
         self,
@@ -166,12 +120,15 @@ class LLMClient:
             lambda: build_model(settings, self.provider, self.model_id)
         )
         self._model: Model | None = None
-        self._usage = usage_store
         self._cache = cache
-        self._prices = prices or PriceTable.from_file(settings.llm_prices_file)
-        self._semaphore = asyncio.Semaphore(settings.llm_max_concurrency)
-        self._pacer = RequestPacer(settings.gemini_rpm if self.provider == "gemini" else 0)
-        self._sleep = sleep or asyncio.sleep
+        self.guard = CallGuard(
+            settings,
+            usage_store,
+            provider=self.provider,
+            model_id=self.model_id,
+            prices=prices,
+            sleep=sleep,
+        )
 
     @property
     def model(self) -> Model:
@@ -200,9 +157,9 @@ class LLMClient:
         if self._cache is not None and (hit := self._cache.get(key)) is not None:
             # Report the tokens/cost/latency the call *originally* had (useful for
             # eval reports), but do not count them against today's budget.
-            rec = self._record(
-                prompt,
-                purpose,
+            rec = self.guard.record(
+                purpose=purpose,
+                prompt_tag=prompt.tag,
                 input_tokens=hit.input_tokens,
                 output_tokens=hit.output_tokens,
                 latency_ms=hit.latency_ms,
@@ -210,12 +167,6 @@ class LLMClient:
                 attempts=0,
             )
             return LLMResult(output_type.model_validate(hit.output), rec)
-
-        used = self._usage.tokens_used_today()
-        if used >= self.settings.daily_token_budget:
-            raise BudgetExceededError(
-                f"daily token budget exhausted ({used} >= {self.settings.daily_token_budget})"
-            )
 
         agent = Agent(
             self.model,
@@ -229,47 +180,19 @@ class LLMClient:
             model_settings=ModelSettings(max_retries=0, timeout=self.settings.llm_timeout_s),
         )
 
-        attempt = 0
-        started = time.monotonic()
-        while True:
-            attempt += 1
-            try:
-                async with self._semaphore:
-                    await self._pacer.wait()
-                    # Latency = the model call only, without time spent queueing
-                    # for the semaphore/pacer or sleeping between retries.
-                    call_started = time.monotonic()
-                    result = await agent.run(user_input)
-                    latency_ms = int((time.monotonic() - call_started) * 1000)
-                break
-            except RETRYABLE as exc:
-                if attempt > self.settings.llm_max_retries:
-                    self._record_error(prompt, purpose, started, attempt)
-                    raise
-                delay = backoff_delay(
-                    attempt, self.settings.llm_backoff_base_s, getattr(exc, "retry_after", None)
-                )
-                log.warning(
-                    "llm transient error (%s), attempt %d, retrying in %.1fs",
-                    type(exc).__name__,
-                    attempt,
-                    delay,
-                )
-                await self._maybe_await(self._sleep(delay))
-            except ModelAPIError:
-                self._record_error(prompt, purpose, started, attempt)
-                raise
-
+        result, latency_ms, attempts = await self.guard.call(
+            lambda: agent.run(user_input), purpose=purpose, prompt_tag=prompt.tag
+        )
         u = result.usage
         output: T = result.output
-        rec = self._record(
-            prompt,
-            purpose,
+        rec = self.guard.record(
+            purpose=purpose,
+            prompt_tag=prompt.tag,
             input_tokens=u.input_tokens,
             output_tokens=u.output_tokens,
             latency_ms=latency_ms,
             cached=False,
-            attempts=attempt,
+            attempts=attempts,
         )
         if self._cache is not None:
             self._cache.put(
@@ -282,68 +205,3 @@ class LLMClient:
                 ),
             )
         return LLMResult(output, rec)
-
-    @staticmethod
-    async def _maybe_await(value: object) -> None:
-        if asyncio.iscoroutine(value):
-            await value
-
-    def _record(
-        self,
-        prompt: Prompt,
-        purpose: str,
-        *,
-        input_tokens: int,
-        output_tokens: int,
-        latency_ms: int,
-        cached: bool,
-        attempts: int,
-    ) -> UsageRecord:
-        rec = UsageRecord(
-            provider=self.provider,
-            model=self.model_id,
-            purpose=purpose,
-            prompt_tag=prompt.tag,
-            input_tokens=input_tokens,
-            output_tokens=output_tokens,
-            cost_usd=self._prices.cost_usd(self.model_id, input_tokens, output_tokens),
-            latency_ms=latency_ms,
-            cached=cached,
-            attempts=attempts,
-            status="ok",
-        )
-        if not cached:
-            # Cache hits cost nothing today, so they are not written to the budget table.
-            self._usage.record(rec)
-        log.info(
-            "llm_call provider=%s model=%s purpose=%s prompt=%s in=%d out=%d cost_usd=%s "
-            "latency_ms=%d cached=%s attempts=%d",
-            rec.provider,
-            rec.model,
-            rec.purpose,
-            rec.prompt_tag,
-            rec.input_tokens,
-            rec.output_tokens,
-            rec.cost_usd,
-            rec.latency_ms,
-            rec.cached,
-            rec.attempts,
-        )
-        return rec
-
-    def _record_error(self, prompt: Prompt, purpose: str, started: float, attempts: int) -> None:
-        self._usage.record(
-            UsageRecord(
-                provider=self.provider,
-                model=self.model_id,
-                purpose=purpose,
-                prompt_tag=prompt.tag,
-                input_tokens=0,
-                output_tokens=0,
-                cost_usd=None,
-                latency_ms=int((time.monotonic() - started) * 1000),
-                cached=False,
-                attempts=attempts,
-                status="error",
-            )
-        )

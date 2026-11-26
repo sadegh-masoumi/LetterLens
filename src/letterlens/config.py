@@ -52,6 +52,20 @@ class Settings(BaseSettings):
     rerank_enabled: bool = True
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
     torch_device: Literal["mps", "cuda", "cpu"] = "mps"
+    # Gemini embedding model (alternative to the local one). Stable, supports
+    # task types (document vs query) and reduced output dimensions.
+    embed_model_gemini: str = "gemini-embedding-001"
+    # Fixed by the `chunks.embedding vector(1024)` column; every embedder must match.
+    embed_dims: int = 1024
+    embed_batch_size: int = Field(default=16, ge=1)
+
+    # --- Retrieval (Phase 2) -------------------------------------------------
+    default_index: str = "section_1600"
+    retrieval_k_vector: int = Field(default=20, ge=1)
+    retrieval_k_fts: int = Field(default=20, ge=1)
+    rrf_k: int = Field(default=60, ge=1)
+    rerank_candidates: int = Field(default=30, ge=1)
+    rerank_top_n: int = Field(default=6, ge=1)
 
     # --- Storage -------------------------------------------------------------
     database_url: str = "postgresql://letterlens:letterlens@localhost:5432/letterlens"

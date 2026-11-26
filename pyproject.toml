@@ -10,14 +10,19 @@ dependencies = [
     "faker==40.63.0",
     "fastapi==0.165.0",
     "httpx==0.28.1",
+    "numpy==2.5.5",
+    "pgvector==0.5.1",
     "psycopg[binary,pool]==3.3.9",
     "pydantic==2.14.4",
     "pydantic-ai-slim[google,openai]==2.75.0",
     "pydantic-settings==2.16.3",
     "pymupdf==2.2",
     "python-multipart==0.0.34",
+    "pyyaml==6.0.4",
     "reportlab==5.1.2",
+    "sentence-transformers==6.3.0",
     "streamlit==1.67.0",
+    "torch==2.15.0",
     "uvicorn[standard]==0.54.0",
 ]
 
@@ -31,6 +36,7 @@ dev = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "ruff==0.17.6",
+    "types-pyyaml==6.0.12.20261122",
 ]
 
 [tool.ruff]
@@ -70,3 +76,14 @@ files = ["src", "tests"]
 ignore_missing_imports = true
 check_untyped_defs = true
 warn_unused_ignores = true
+
+# CI runs on Linux and never uses a GPU: take PyTorch's CPU-only wheels there
+# (a few hundred MB instead of several GB of CUDA libraries). macOS keeps the
+# regular PyPI build, which includes Apple `mps` support.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
