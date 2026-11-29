@@ -19,8 +19,8 @@ It is a portfolio project that demonstrates LLM APIs with structured output, RAG
 |---|---|---|
 | 0 | Foundation (repo, config, API, DB, CI) | ✅ done |
 | 1 | LLM layer and letter extraction | ✅ done |
-| 2 | Ingestion and hybrid retrieval | ✅ done, awaiting review |
-| 3 | Evaluation and observability | ⏳ |
+| 2 | Ingestion and hybrid retrieval | ✅ done |
+| 3 | Evaluation and observability | ✅ done, awaiting review (golden set review pending) |
 | 4 | Agent, MCP, human-in-the-loop | ⏳ |
 | 5 | Security and guardrails | ⏳ |
 | 6 | Packaging and presentation | ⏳ |
@@ -77,13 +77,80 @@ _Diagram follows in Phase 6._ Current pieces:
 - **UI:** Streamlit (`src/letterlens/ui`), placeholder for now.
 - **CI:** GitHub Actions runs ruff, mypy, migrations and pytest against a pgvector service container.
 
+- **Evaluation:** golden dataset (64 questions in German, English and Persian), hand-written hit@k / MRR / citation checks, an LLM judge for faithfulness and relevance, a 24-configuration retrieval grid, and a CI eval gate that replays recorded model outputs (no API key needed in CI).
+- **Observability:** Langfuse traces (one per request; request id = trace id = `X-Request-Id`), JSON logs, optional OTLP export.
+
 Design decisions are recorded as ADRs in [`docs/decisions/`](docs/decisions/).
+
+## Observability
+
+Set `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` (Langfuse Cloud EU: `LANGFUSE_HOST=https://cloud.langfuse.com`) and every API request becomes one trace:
+
+```
+POST /ask                                 (root span: question, user id, answer, citations)
+├── rewrite_query        generation       (model, prompt rewrite_query.v1, tokens, cost)
+├── retrieval            retriever        (index, final chunks with scores)
+│   ├── vector, fts, vector:alt1, ...     (candidate lists per query)
+│   ├── rrf                               (fused ranking)
+│   └── rerank                            (cross-encoder scores)
+└── answer_question      generation       (model, prompt answer_question.v1, tokens, cost)
+```
+
+The response header `X-Request-Id` equals the Langfuse trace id and the `request_id` field of every JSON log line. Eval runs (`make eval-answers`) create one trace per golden item, tagged `eval`, with the judge's faithfulness and relevance attached as scores. Without keys, tracing is off and costs nothing; in offline mode traces are only sent to a local Langfuse.
+
+**OpenTelemetry / Grafana Tempo.** The Langfuse SDK is built on OpenTelemetry and runs on our own `TracerProvider`. Setting `OTEL_EXPORTER_OTLP_ENDPOINT` adds an OTLP/HTTP exporter to the same provider, so the identical spans also reach any OTLP backend. To try it locally with Grafana's all-in-one image (Grafana + Tempo):
+
+```bash
+docker run --rm -p 3000:3000 -p 4318:4318 grafana/otel-lgtm
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 make run   # then Grafana -> Explore -> Tempo
+```
+
+(Spans are created through the Langfuse SDK, so OTLP export currently also needs Langfuse keys.)
 
 ## Data protection
 
-LetterLens is designed with DSGVO in mind. Only masked text and synthetic letters are sent to cloud LLM providers. On free tiers, providers may use submitted content to improve their services. An **offline mode** (Ollama + local embeddings) that sends nothing outside the machine is planned for Phase 6.
+LetterLens is designed with DSGVO in mind. Only masked text and synthetic letters are sent to cloud LLM providers. On the Gemini **free tier**, Google may use submitted content to improve its products; on the **paid tier** (used for the evaluation runs since 2026-11-29) it does not. The free tier also proved unreliable for evaluation (overloaded judge model, daily caps of 20 requests on some models), which is why the judge runs use the paid tier with a hard token cap (`DAILY_TOKEN_BUDGET`). An **offline mode** (Ollama + local embeddings) that sends nothing outside the machine is planned for Phase 6.
 
 ## Results
+
+### Retrieval grid (Phase 3) — provisional
+
+> The 64-item golden set (48 de / 9 en / 7 fa) is drafted but **not yet reviewed by the owner**, so these numbers are provisional. Full table: [`eval/results/retrieval_grid.md`](eval/results/retrieval_grid.md).
+
+60 answerable questions, top 6 chunks, all with query rewriting unless noted. Selected rows:
+
+| configuration | hit@1 | hit@3 | MRR |
+|---|---|---|---|
+| **section_1600 · bge-m3 (local) · reranker** (default) | **0.93** | 0.97 | **0.95** |
+| section_1600 · Gemini embeddings · reranker | 0.93 | 0.97 | 0.95 |
+| section_1600 · bge-m3 · no reranker | 0.72 | 0.88 | 0.80 |
+| section_1600 · Gemini · no reranker | 0.80 | 0.92 | 0.86 |
+| fixed_1600_200 · Gemini · no reranker (highest hit@3) | 0.87 | 0.98 | 0.92 |
+| default config **without query rewriting** | 0.78 | 0.88 | 0.85 |
+
+Interpretation:
+- **Query rewriting and the reranker are what matter.** Rewriting adds +0.09 hit@3 / +0.10 MRR on the default config; the cross-encoder lifts hit@1 of the local embedder from 0.72 to 0.93.
+- **With the reranker, the embedder does not matter here**: bge-m3 and Gemini embeddings give identical rows, so the default stays local (no API cost, works offline, nothing leaves the machine). Without a reranker, Gemini embeddings are clearly the better first stage.
+- **Chunker and size differences are within noise** on this set (1–2 of 60 questions). `section_1600` + reranker ties for the best MRR and hit@1 and keeps § 162 AO's general rule in one chunk (the Phase 2 lesson); a row that wins hit@3 by one question is not a reason to switch.
+- Remaining misses of the default: q014 ("Schonfrist" — the rewrite never says "Säumniszuschlag") and q025 (finds § 90 AO instead of the expected § 97 AO, which may be an acceptable source: open question for the golden-set review).
+
+### Answer quality (Phase 3) — provisional
+
+All 64 golden items, default configuration, generator `gemini-3.5-flash-lite`, judge `gemini-3.8-flash` (stronger model, written 1–5 rubric, one-sentence reason per score). Full table and the lowest-scored answers with the judge's reasons: [`eval/results/answers.md`](eval/results/answers.md).
+
+| metric | value |
+|---|---|
+| faithfulness (1–5) | **4.94** |
+| answer relevance (1–5) | **4.80** |
+| hit@3 | 0.97 |
+| citation precision (cited § is an expected §, checked by code) | 0.96 |
+| refusal accuracy on unanswerable questions | 1.00 (4/4) |
+| false refusals on answerable questions | 1 of 60 |
+| by language: faithfulness / relevance | de 4.92 / 4.77 · en 5.00 / 4.89 · fa 5.00 / 4.86 |
+
+Remaining errors are real: q026 paraphrases § 329 AO wrongly ("darf höchstens 25.000 Euro übersteigen"), and q014 is the retrieval miss above, answered with a (correct) refusal. While spot-checking the judge we found that it did not see the letter facts and marked correct deadlines as invented; it now receives the same facts as the generator (regression test in `tests/unit/test_judge.py`). The judge runs used the Gemini paid tier (total cost about $0.51); on the free tier the judge model was unavailable for three days.
+
+**CI eval gate:** the 10-question subset is recorded in `eval/cache/gate/` and replayed in GitHub Actions without models, network or API key: hit@3 1.00 (threshold 0.85), faithfulness 5.00 (threshold 4.0). Any change to prompts, chunking, corpus or models fails the gate until `make eval-gate-record` is re-run and committed.
 
 ### Reference question (Phase 2 acceptance)
 

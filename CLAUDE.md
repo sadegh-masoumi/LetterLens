@@ -30,6 +30,10 @@ make eval-extraction  # extraction accuracy gemini vs ollama -> eval/results/ext
 make fetch      # download confirmed sources (data/sources.yaml) -> data/raw/
 make ingest INDEX=section_1600   # chunk + embed (incremental); `_gemini` suffix = Gemini embeddings
 make check-reference  # Phase 2 acceptance: reference question x 3 languages x 4 runs (real LLM)
+make eval-grid        # retrieval grid (24 configs) on the golden set -> eval/results/retrieval_grid.md
+make eval-answers     # answer quality with LLM judge -> eval/results/answers.md
+make eval-gate        # CI gate: replay eval/cache/gate, check eval/thresholds.yaml (no network)
+make eval-gate-record # re-record the gate cache with real models; commit eval/cache/gate/ afterwards
 ```
 
 ## Where things live
@@ -46,6 +50,9 @@ make check-reference  # Phase 2 acceptance: reference question x 3 languages x 4
 - `src/letterlens/ingestion/` — `sources.py` (sources.yaml), `documents.py` (statute XML + PDF loaders, cleaning), `chunkers.py` (Fixed/Recursive/Section), `embedders.py` (bge-m3 local, Gemini), `store.py` (SQL), `pipeline.py` (incremental), `__main__.py` (CLI).
 - `src/letterlens/retrieval/` — `search.py` (vector + FTS, owner filter in SQL), `fusion.py` (RRF), `reranker.py` (cross-encoder), `retriever.py` (multi-query, round-robin top-n).
 - `src/letterlens/generation/answer.py` — query rewrite, grounded answer, citation numbers → labels. `api/ask.py` = `POST /ask`, `GET /chunks/{id}`; `api/deps.py` = `X-User-Id` + lazily created services.
+- `src/letterlens/evaluation/` — `golden.py` (eval/golden/golden_qa.jsonl; `reviewed: false` = provisional), `metrics.py` (hit@k, MRR, citation precision), `judge.py` (LLM judge, eval model), `replay.py` (record/replay caches), `runner.py` (grid, answers, gate). CLI: `scripts/run_eval.py retrieval|answers|gate`.
+- `src/letterlens/observability/` — `tracing.py` (Langfuse v5 on our own OTel TracerProvider, no-op without keys, optional OTLP exporter), `logging.py` (JSON logs with request_id). `api/middleware.py`: request id = trace id = `X-Request-Id`.
+- **Any change to prompts, chunking, corpus or models breaks the CI eval gate on purpose** (cache miss): run `make eval-gate-record`, check the numbers, and include `eval/cache/gate/` in the commit proposal.
 - Local models are public; `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` is set in code (a stale HF token on the machine breaks downloads).
 - `scripts/generate_letters.py`, `scripts/run_eval.py`; tests use `tests/fakes.py` (Pydantic AI `FunctionModel`, no network).
 - Other subpackages (`agent`, `mcp_server`, `guardrails`, `security`, `observability`) are filled in their phases.
