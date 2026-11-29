@@ -15,6 +15,9 @@ Full spec: `PROJECT_SPEC.md` (source of truth). The project is called **LetterLe
 
 ## Commands
 
+CI (`.github/workflows/ci.yml`) is **manual-only** since 2026-11-29 (owner's decision): no runs on push/PR. Run `make lint`, `make test`, `make eval-gate` locally before proposing commits.
+
+
 ```
 make setup      # uv sync + create .env from .env.example
 make up         # Postgres 17 + pgvector only (docker compose, waits for healthy)

@@ -167,7 +167,7 @@ All 64 golden items, default configuration, generator `gemini-3.5-flash-lite`, j
 
 Remaining errors are real: q026 paraphrases § 329 AO wrongly ("darf höchstens 25.000 Euro übersteigen"), and q014 is the retrieval miss above, answered with a (correct) refusal. While spot-checking the judge we found that it did not see the letter facts and marked correct deadlines as invented; it now receives the same facts as the generator (regression test in `tests/unit/test_judge.py`). The judge runs used the Gemini paid tier (total cost about $0.51); on the free tier the judge model was unavailable for three days.
 
-**CI eval gate:** the 10-question subset is recorded in `eval/cache/gate/` and replayed in GitHub Actions without models, network or API key: hit@3 1.00 (threshold 0.85), faithfulness 5.00 (threshold 4.0). Any change to prompts, chunking, corpus or models fails the gate until `make eval-gate-record` is re-run and committed.
+**CI eval gate:** the 10-question subset is recorded in `eval/cache/gate/` and replayed in GitHub Actions without models, network or API key: hit@3 1.00 (threshold 0.85), faithfulness 5.00 (threshold 4.0). Any change to prompts, chunking, corpus or models fails the gate until `make eval-gate-record` is re-run and committed. The CI workflow currently runs **on demand only** (Actions → CI → *Run workflow*); locally the same checks are `make lint`, `make test` and `make eval-gate`.
 
 ### Reference question (Phase 2 acceptance)
 
