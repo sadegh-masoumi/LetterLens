@@ -110,6 +110,9 @@ class FakeEmbedder:
     async def embed_query(self, text: str) -> list[float]:
         return self._vec(text)
 
+    async def embed_queries(self, texts: list[str]) -> list[list[float]]:
+        return [self._vec(t) for t in texts]
+
 
 class KeywordReranker:
     """Scores passages by word overlap with the query (stands in for the cross-encoder)."""
