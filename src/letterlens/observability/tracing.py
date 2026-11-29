@@ -24,6 +24,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from letterlens.config import Settings
+from letterlens.offline import is_local_host, is_local_url
 
 log = logging.getLogger(__name__)
 
@@ -55,7 +56,7 @@ class Tracing:
             log.info("tracing disabled: LANGFUSE_PUBLIC_KEY/SECRET_KEY not set")
             return
         host = urlparse(settings.langfuse_host).hostname or ""
-        if settings.offline_mode and host not in ("localhost", "127.0.0.1"):
+        if settings.offline_mode and not is_local_host(host):
             log.info("tracing disabled: offline mode and Langfuse host %s is not local", host)
             return
 
@@ -66,12 +67,16 @@ class Tracing:
 
         # Our own provider (not the global one), shared by Langfuse and OTLP.
         self.provider = TracerProvider(resource=Resource.create({"service.name": "letterlens"}))
-        if settings.otel_exporter_otlp_endpoint:
+        otlp = settings.otel_exporter_otlp_endpoint
+        if otlp and settings.offline_mode and not is_local_url(otlp):
+            log.info("OTLP export disabled: offline mode and %s is not local", otlp)
+            otlp = None
+        if otlp:
             from opentelemetry.exporter.otlp.proto.http.trace_exporter import (  # noqa: PLC0415
                 OTLPSpanExporter,
             )
 
-            endpoint = settings.otel_exporter_otlp_endpoint.rstrip("/") + "/v1/traces"
+            endpoint = otlp.rstrip("/") + "/v1/traces"
             self.provider.add_span_processor(
                 BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint))
             )

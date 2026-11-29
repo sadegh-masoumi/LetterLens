@@ -33,6 +33,7 @@ from letterlens.llm.guard import (
 from letterlens.llm.pricing import PriceTable
 from letterlens.llm.usage import UsageRecord, UsageStore
 from letterlens.observability.tracing import tracing
+from letterlens.offline import is_cloud_ollama_model
 from letterlens.prompts import Prompt
 
 # Pydantic AI prints an advertising banner on first use; keep logs clean.
@@ -88,6 +89,9 @@ def model_id_for(settings: Settings, provider: Provider, role: Role) -> str:
         env = "LLM_MODEL_DEV" if role == "dev" else "LLM_MODEL_EVAL"
     if not model_id:
         raise LLMConfigError(f"{env} is not set; pick a model ID from the provider's model list")
+    if provider == "ollama" and settings.offline_mode and is_cloud_ollama_model(model_id):
+        # Fail closed: a ":cloud" model would send the (masked) letter to ollama.com.
+        raise LLMConfigError(f"{model_id} is an Ollama cloud model; not allowed in offline mode")
     return model_id
 
 

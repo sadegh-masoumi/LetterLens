@@ -1,0 +1,4 @@
+# Streamlit's frontend sends anonymous usage statistics by default: off, so the
+# UI respects offline mode and sends nothing outside the machine.
+[browser]
+gatherUsageStats = false

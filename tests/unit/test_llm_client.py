@@ -162,3 +162,13 @@ def test_short_quota_window_is_waited_out_daily_cap_is_not(tmp_path: Path) -> No
     with pytest.raises(ModelQuotaExceededError):
         run(client.run_structured(PROMPT, "y", Brief, purpose="x"))
     assert scripted.calls == 1
+
+
+def test_offline_mode_refuses_ollama_cloud_models(tmp_path: Path) -> None:
+    from letterlens.llm.client import LLMConfigError, model_id_for
+
+    s = fake_settings(tmp_path, offline_mode=True, ollama_model="glm-5.2:cloud")
+    with pytest.raises(LLMConfigError, match="cloud model"):
+        model_id_for(s, "ollama", "dev")
+    ok = fake_settings(tmp_path, offline_mode=True, ollama_model="qwen2.5:14b")
+    assert model_id_for(ok, "ollama", "dev") == "qwen2.5:14b"

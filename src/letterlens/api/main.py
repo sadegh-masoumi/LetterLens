@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -18,6 +19,9 @@ from letterlens.api.middleware import RequestTracingMiddleware
 from letterlens.config import get_settings
 from letterlens.observability.logging import setup_json_logging
 from letterlens.observability.tracing import tracing
+from letterlens.offline import offline_problems
+
+log = logging.getLogger(__name__)
 
 DISCLAIMER = (
     "LetterLens provides general information, not legal or tax advice. "
@@ -39,6 +43,10 @@ class Readiness(BaseModel):
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     s = get_settings()
     setup_json_logging(s.log_level)
+    if s.offline_mode:
+        for problem in offline_problems(s):
+            log.warning("offline mode: %s", problem)
+        log.info("offline mode: Ollama at %s, local embeddings and reranker", s.ollama_host)
     tracing.configure(s)
     yield
     tracing.flush()  # send buffered spans before the process exits
