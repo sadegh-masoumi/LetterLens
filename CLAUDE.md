@@ -17,7 +17,9 @@ Full spec: `PROJECT_SPEC.md` (source of truth). The project is called **LetterLe
 
 ```
 make setup      # uv sync + create .env from .env.example
-make up         # Postgres 17 + pgvector (docker compose, waits for healthy)
+make up         # Postgres 17 + pgvector only (docker compose, waits for healthy)
+make docker-up  # full stack in Docker: postgres + api + ui (needs ~10 GB Docker memory)
+make docker-ingest  # knowledge base inside Docker (one-off `ingest` service, profile jobs)
 make migrate    # apply migrations/*.sql (tracked in schema_migrations, checksummed)
 make test       # pytest -m "not llm"   (db tests skip locally if Postgres is down; fail in CI)
 make test-llm   # opt-in tests that call real LLMs
@@ -62,6 +64,8 @@ make redteam LABEL=after  # red-team attacks through the API (real LLM) -> eval/
 - `src/letterlens/api/chat.py` — `/chat`, `/threads/{id}`, approve/reject; graph + AsyncPostgresSaver created lazily.
 - Agent tests: `tests/agent_fakes.py` (scripted tool-calling FunctionModel), `tests/integration/test_agent_restart.py` (resume after restart), `tests/unit/test_ui.py` (Streamlit AppTest).
 - `src/letterlens/guardrails/` — `sanitize.py` (NFKC, invisible chars, hidden PDF spans: white / <2 pt / off-page), `pii.py` (Presidio + German recognizers, tokens `<PERSON_1>`, `restore`), `injection.py` (scored heuristics, per-paragraph quarantine), `pipeline.py` (`check_pdf`, `check_message`, `guard_document` for ingestion), `output.py` (chunk re-check, ungrounded sentences, scrub claimed side effects).
+- `src/letterlens/offline.py` — `OFFLINE_MODE`: `is_local_host`, HF offline env (applied in `letterlens/__init__.py` **before** HF libs import), refuses Ollama `:cloud` models. Acceptance test: `tests/integration/test_offline.py` (socket guard).
+- Packaging: `Dockerfile` (one image; CPU torch; models in `hf-cache` volume), `docker/entrypoint.sh` (api|ui|ingest|mcp), `docker-compose.yml` (container values override `.env`; Docker uses `RERANK_CANDIDATES=15`). Ollama stays native (`host.docker.internal`). No self-hosted Langfuse (owner decision; Cloud EU only).
 - `src/letterlens/security/` — `vault.py` (per-user `pii_vault` table; the only place real values live), `audit.py` (`audit_log`, no raw input). **State, DB rows, traces and prompts hold tokens only; real values are restored at the API boundary for the owner.**
 - Red team: `eval/attacks/attacks.yaml`, `scripts/run_redteam.py --label before|after` (real LLM, ~$0.2) → `eval/results/redteam_*.md`, summarised in `SECURITY.md`. Security tests: `tests/security/` (no LLM, no DB).
 - `prompts/` versioned prompt files (`name.vN.md`) — never inline long prompts.
