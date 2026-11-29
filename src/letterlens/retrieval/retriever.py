@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from letterlens.ingestion.embedders import Embedder
 from letterlens.ingestion.store import ChunkStore
+from letterlens.observability.tracing import tracing
 from letterlens.retrieval.fusion import reciprocal_rank_fusion
 from letterlens.retrieval.reranker import Reranker
 from letterlens.retrieval.search import Hit, fulltext_search, owners_for, vector_search
@@ -57,6 +58,15 @@ class RetrieverConfig:
     rerank: bool = True
     rerank_candidates: int = 30
     top_n: int = 6
+    exact_search: bool = False  # bypass HNSW (deterministic; for replayable evals)
+
+
+def _trace_stages(result: RetrievalResult, index: str) -> None:
+    """One child span per stage with its candidate list (ids + scores), for debugging
+    "why did the right § not show up?" directly in Langfuse."""
+    for stage, hits in result.stages.items():
+        with tracing.observation(stage, as_type="span", metadata={"index": index}) as s:
+            s.update(output=hits[:30])
 
 
 def round_robin(rankings: list[list[int]], n: int) -> list[int]:
@@ -90,7 +100,7 @@ class HybridRetriever:
         vec_hits, fts_hits = await asyncio.gather(
             asyncio.to_thread(
                 vector_search, self.store, index=cfg.index, query_vec=query_vec,
-                owners=owners, k=cfg.k_vector,
+                owners=owners, k=cfg.k_vector, exact=cfg.exact_search,
             ),
             asyncio.to_thread(
                 fulltext_search, self.store, index=cfg.index, query=query,
@@ -100,6 +110,36 @@ class HybridRetriever:
         return vec_hits, fts_hits
 
     async def retrieve(
+        self, query: str, *, user_id: str | None, alt_queries: Sequence[str] = ()
+    ) -> RetrievalResult:
+        with tracing.observation(
+            "retrieval",
+            as_type="retriever",
+            input={"query": query, "alt_queries": list(alt_queries)},
+            metadata={
+                "index": self.config.index,
+                "rerank": self.config.rerank,
+                "top_n": self.config.top_n,
+                "embedder": self.embedder.model_name,
+            },
+        ) as span:
+            result = await self._retrieve(query, user_id=user_id, alt_queries=alt_queries)
+            span.update(
+                output=[
+                    {
+                        "id": c.id,
+                        "section": c.section,
+                        "source": c.source,
+                        "rerank": c.scores.rerank_score,
+                        "rrf": c.scores.rrf_score,
+                    }
+                    for c in result.chunks
+                ]
+            )
+            _trace_stages(result, self.config.index)
+            return result
+
+    async def _retrieve(
         self, query: str, *, user_id: str | None, alt_queries: Sequence[str] = ()
     ) -> RetrievalResult:
         """Retrieve for `query` (and optional rewritten `alt_queries`, "multi-query").

@@ -46,6 +46,7 @@ class Embedder(Protocol):
 
     async def embed_documents(self, texts: list[str]) -> list[list[float]]: ...
     async def embed_query(self, text: str) -> list[float]: ...
+    async def embed_queries(self, texts: list[str]) -> list[list[float]]: ...
 
 
 def resolve_device(wanted: str) -> str:
@@ -94,6 +95,9 @@ class LocalEmbedder:
 
     async def embed_query(self, text: str) -> list[float]:
         return (await asyncio.to_thread(self._encode, [text]))[0]
+
+    async def embed_queries(self, texts: list[str]) -> list[list[float]]:
+        return await asyncio.to_thread(self._encode, texts)  # bge-m3: same encoding as docs
 
 
 def estimate_tokens(texts: list[str]) -> int:
@@ -161,6 +165,13 @@ class GeminiEmbedder:
 
     async def embed_query(self, text: str) -> list[float]:
         return list((await self._embed([text], "query"))[0])
+
+    async def embed_queries(self, texts: list[str]) -> list[list[float]]:
+        """Many queries in few requests (eval runs embed ~200 queries at once)."""
+        out: list[list[float]] = []
+        for i in range(0, len(texts), self.BATCH):
+            out.extend(list(map(list, await self._embed(texts[i : i + self.BATCH], "query"))))
+        return out
 
 
 def make_embedder(

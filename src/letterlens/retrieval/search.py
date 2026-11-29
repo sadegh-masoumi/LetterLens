@@ -41,7 +41,13 @@ def owners_for(user_id: str | None) -> list[str]:
 
 
 def vector_search(
-    store: ChunkStore, *, index: str, query_vec: Sequence[float], owners: list[str], k: int
+    store: ChunkStore,
+    *,
+    index: str,
+    query_vec: Sequence[float],
+    owners: list[str],
+    k: int,
+    exact: bool = False,
 ) -> list[Hit]:
     """Nearest neighbours by cosine similarity (1 - cosine distance).
 
@@ -49,9 +55,15 @@ def vector_search(
     them; with a selective filter (one index among several, one user) fewer
     than k rows could survive. pgvector >= 0.8 fixes this with iterative index
     scans: it keeps walking the graph until k rows pass the filter.
+
+    `exact=True` bypasses HNSW (sequential scan + sort). HNSW is *approximate* and
+    its graph is built with randomness, so two builds of the same index can differ
+    at the margin; replayable evals (CI gate) need exact, deterministic results.
     """
     q = np.asarray(query_vec, dtype=np.float32)
     with store.connection() as conn, conn.transaction():
+        if exact:
+            conn.execute("SET LOCAL enable_indexscan = off")
         conn.execute("SET LOCAL hnsw.ef_search = 100")
         conn.execute("SET LOCAL hnsw.iterative_scan = relaxed_order")
         rows = conn.execute(
@@ -59,14 +71,14 @@ def vector_search(
             SELECT {_COLUMNS}, 1 - (embedding <=> %(q)s) AS score
             FROM chunks
             WHERE index_name = %(index)s AND owner = ANY(%(owners)s)
-            ORDER BY embedding <=> %(q)s
+            ORDER BY embedding <=> %(q)s, id  -- id: stable tie-break (same order on rebuilds)
             LIMIT %(k)s
             """,
             {"q": q, "index": index, "owners": owners, "k": k},
         ).fetchall()
     hits = [_hit(r) for r in rows]
-    # relaxed_order may return rows slightly out of order: sort once more.
-    return sorted(hits, key=lambda h: h.score, reverse=True)
+    # relaxed_order may return rows slightly out of order: sort once more (stable on ties).
+    return sorted(hits, key=lambda h: (-h.score, h.id))
 
 
 def fulltext_search(

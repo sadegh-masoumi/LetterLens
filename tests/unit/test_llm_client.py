@@ -145,3 +145,20 @@ def test_missing_model_id_is_a_config_error(tmp_path: Path) -> None:
     s = fake_settings(tmp_path, llm_model_eval="")
     with pytest.raises(LLMConfigError, match="LLM_MODEL_EVAL"):
         model_id_for(s, "gemini", "eval")
+
+
+def test_short_quota_window_is_waited_out_daily_cap_is_not(tmp_path: Path) -> None:
+    from pydantic_ai import ModelQuotaExceededError
+
+    sleeps: list[float] = []
+    per_minute = ModelQuotaExceededError("test-model", "429 per minute", retry_after=20.0)
+    client = make_client(tmp_path, ScriptedModel(per_minute, REFERENCE_BRIEF), sleeps=sleeps)
+    run(client.run_structured(PROMPT, "x", Brief, purpose="x"))
+    assert sleeps == [21.0]
+
+    daily = ModelQuotaExceededError("test-model", "429 per day", retry_after=40_000.0)
+    scripted = ScriptedModel(daily)
+    client = make_client(tmp_path, scripted, sleeps=[])
+    with pytest.raises(ModelQuotaExceededError):
+        run(client.run_structured(PROMPT, "y", Brief, purpose="x"))
+    assert scripted.calls == 1

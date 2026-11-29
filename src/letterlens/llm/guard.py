@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic_ai import (
     ModelAPIError,
     ModelConnectionError,
+    ModelQuotaExceededError,
     ModelRateLimitError,
     ModelServerError,
     ModelUnavailableError,
@@ -35,6 +36,11 @@ from letterlens.llm.usage import BudgetExceededError, UsageRecord, UsageStore
 log = logging.getLogger(__name__)
 
 Provider = Literal["gemini", "ollama"]
+
+# A 429 "quota exceeded" covers per-minute AND per-day quotas. If the provider
+# says the quota frees up within this many seconds, it is a rate limit in
+# disguise and worth waiting for; a daily cap ("retry in 11h") fails fast.
+SHORT_QUOTA_WAIT_S = 300.0
 
 # Transient failures worth retrying. Auth errors, unknown models, exhausted
 # daily quotas and invalid requests are *not* retried: waiting will not help.
@@ -126,6 +132,19 @@ class CallGuard:
                     call_started = time.monotonic()
                     result = await fn()
                     return result, int((time.monotonic() - call_started) * 1000), attempt
+            except ModelQuotaExceededError as exc:
+                wait = exc.retry_after
+                if (
+                    wait is None
+                    or wait > SHORT_QUOTA_WAIT_S
+                    or attempt > self.settings.llm_max_retries
+                ):
+                    self._record_error(purpose, prompt_tag, started, attempt)
+                    raise
+                log.warning("short quota window (retry in %.0fs), attempt %d", wait, attempt)
+                pending = self._sleep(wait + 1)
+                if asyncio.iscoroutine(pending):
+                    await pending
             except RETRYABLE as exc:
                 if attempt > self.settings.llm_max_retries:
                     self._record_error(purpose, prompt_tag, started, attempt)

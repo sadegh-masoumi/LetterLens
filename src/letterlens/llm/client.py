@@ -21,7 +21,7 @@ from pydantic_ai import Agent, ModelSettings, NativeOutput
 from pydantic_ai.models import Model
 
 from letterlens.config import Settings
-from letterlens.llm.cache import CacheEntry, ResponseCache, cache_key
+from letterlens.llm.cache import CacheEntry, CacheMissError, ResponseCache, cache_key
 from letterlens.llm.guard import (
     RETRYABLE,
     CallGuard,
@@ -31,6 +31,7 @@ from letterlens.llm.guard import (
 )
 from letterlens.llm.pricing import PriceTable
 from letterlens.llm.usage import UsageRecord, UsageStore
+from letterlens.observability.tracing import tracing
 from letterlens.prompts import Prompt
 
 # Pydantic AI prints an advertising banner on first use; keep logs clean.
@@ -49,6 +50,8 @@ __all__ = [
 ]
 
 T = TypeVar("T", bound=BaseModel)
+# Inputs (letter text, sources) can be long; traces keep the first part.
+TRACE_INPUT_CHARS = 4000
 Role = Literal["dev", "eval"]
 
 
@@ -112,8 +115,11 @@ class LLMClient:
         prices: PriceTable | None = None,
         model_factory: Callable[[], Model] | None = None,
         sleep: Callable[[float], object] | None = None,
+        cache_only: bool = False,
     ) -> None:
+        """`cache_only=True` (CI eval gate): serve only recorded responses, never call the API."""
         self.settings = settings
+        self.cache_only = cache_only
         self.provider: Provider = resolve_provider(settings, provider)
         self.model_id = model_id_for(settings, self.provider, role)
         self._model_factory = model_factory or (
@@ -144,7 +150,50 @@ class LLMClient:
         *,
         purpose: str,
     ) -> LLMResult[T]:
-        """Run `prompt` (instructions) on `user_input` and return a validated `output_type`."""
+        """Run `prompt` (instructions) on `user_input` and return a validated `output_type`.
+
+        Traced as one Langfuse `generation` (model, prompt version, tokens, cost).
+        """
+        with tracing.observation(
+            purpose,
+            as_type="generation",
+            model=self.model_id,
+            version=prompt.tag,
+            input=user_input[:TRACE_INPUT_CHARS],
+            metadata={"provider": self.provider, "prompt": prompt.tag},
+        ) as gen:
+            result = await self._run_structured(prompt, user_input, output_type, purpose=purpose)
+            rec = result.usage
+            # A cache hit costs nothing now: report 0 so Langfuse totals stay honest,
+            # and keep the original numbers in metadata.
+            gen.update(
+                output=TypeAdapter(output_type).dump_python(result.output, mode="json"),
+                usage_details={
+                    "input": 0 if rec.cached else rec.input_tokens,
+                    "output": 0 if rec.cached else rec.output_tokens,
+                },
+                cost_details=(
+                    {"total": 0.0 if rec.cached else float(rec.cost_usd)}
+                    if rec.cost_usd is not None
+                    else None
+                ),
+                metadata={
+                    "cached": rec.cached,
+                    "attempts": rec.attempts,
+                    "latency_ms": rec.latency_ms,
+                    "original_tokens": [rec.input_tokens, rec.output_tokens],
+                },
+            )
+            return result
+
+    async def _run_structured(
+        self,
+        prompt: Prompt,
+        user_input: str,
+        output_type: type[T],
+        *,
+        purpose: str,
+    ) -> LLMResult[T]:
         schema = json.dumps(output_type.model_json_schema(), sort_keys=True)
         key = cache_key(
             model=self.model_id,
@@ -167,6 +216,11 @@ class LLMClient:
                 attempts=0,
             )
             return LLMResult(output_type.model_validate(hit.output), rec)
+        if self.cache_only:
+            raise CacheMissError(
+                f"no recorded response for {prompt.tag} on {self.model_id}; "
+                "re-record the eval cache locally (make eval-gate-record)"
+            )
 
         agent = Agent(
             self.model,

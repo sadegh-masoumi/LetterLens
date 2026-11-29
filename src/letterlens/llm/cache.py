@@ -20,6 +20,10 @@ from pathlib import Path
 from typing import Any
 
 
+class CacheMissError(RuntimeError):
+    """Replay/cache-only mode needed a result that was never recorded."""
+
+
 @dataclass(frozen=True)
 class CacheEntry:
     output: Any  # JSON-compatible
@@ -39,19 +43,31 @@ def cache_key(*, model: str, prompt_tag: str, prompt_sha: str, schema: str, user
 class ResponseCache:
     def __init__(self, directory: Path) -> None:
         self._dir = directory
+        self.touched: set[str] = set()  # keys read or written in this process
 
     def _path(self, key: str) -> Path:
         return self._dir / key[:2] / f"{key}.json"
 
     def get(self, key: str) -> CacheEntry | None:
+        self.touched.add(key)
         path = self._path(key)
         if not path.is_file():
             return None
         return CacheEntry(**json.loads(path.read_text(encoding="utf-8")))
 
     def put(self, key: str, entry: CacheEntry) -> None:
+        self.touched.add(key)
         path = self._path(key)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(asdict(entry), ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(path)  # atomic: a crash never leaves a half-written entry
+
+    def prune(self) -> int:
+        """Delete entries not used by this process (keeps a committed cache exact)."""
+        removed = 0
+        for path in self._dir.glob("*/*.json"):
+            if path.stem not in self.touched:
+                path.unlink()
+                removed += 1
+        return removed
