@@ -1,0 +1,1138 @@
+{
+ "config": {
+  "chunker": "section_1600",
+  "embedder": "local",
+  "rerank": true,
+  "rewrite": true,
+  "index_name": null
+ },
+ "summary": {
+  "n": 64,
+  "faithfulness_mean": 4.9375,
+  "relevance_mean": 4.796875,
+  "hit_at_3": 0.9666666666666667,
+  "citation_precision_mean": 0.9646892655367232,
+  "answered_without_citation": 1,
+  "refusal_accuracy": 1.0,
+  "false_refusals": 1,
+  "by_lang": {
+   "de": {
+    "n": 48,
+    "faithfulness": 4.916666666666667,
+    "relevance": 4.770833333333333
+   },
+   "en": {
+    "n": 9,
+    "faithfulness": 5,
+    "relevance": 4.888888888888889
+   },
+   "fa": {
+    "n": 7,
+    "faithfulness": 5,
+    "relevance": 4.857142857142857
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "q001",
+   "lang": "de",
+   "category": "reference",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 162 AO"
+   ],
+   "answer": "Laut Ihrem Schreiben müssen Sie bis zum 15.12.2026 reagieren. Wenn Sie die geforderten Unterlagen nicht einreichen und damit Ihre Mitwirkungspflichten oder Aufklärungspflichten verletzen, kann das Finanzamt die Besteuerungsgrundlagen schätzen [ao_schaetzung, § 162 AO].",
+   "faithfulness_reason": "All facts and legal statements regarding the deadline and estimation of tax bases are directly supported by the letter facts and § 162 AO.",
+   "relevance_reason": "The answer directly and accurately addresses both questions, matching the reference answer completely."
+  },
+  {
+   "id": "q002",
+   "lang": "de",
+   "category": "letter",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 4,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 558b BGB"
+   ],
+   "answer": "Laut Ihrem Schreiben müssen Sie der Mieterhöhung bis zum 31. Januar 2027 schriftlich zustimmen [bgb_mieterhoehung, § 558b BGB]. Wenn Sie der Mieterhöhung nicht bis zum Ablauf des zweiten Kalendermonats nach dem Zugang des Verlangens zustimmen, kann der Vermieter auf Erteilung der Zustimmung klagen [bgb_mieterhoehung, § 558b BGB]. Für eine Entscheidung empfiehlt sich, einen Mieterverein zu Rate zu ziehen.",
+   "faithfulness_reason": "All statements are supported by the provided facts from the letter and § 558b BGB.",
+   "relevance_reason": "The answer provides the deadline and legal consequence of non-consent, but omits the substantive condition mentioned in the reference answer that an increase is only mandatory up to the local reference rent."
+  },
+  {
+   "id": "q003",
+   "lang": "de",
+   "category": "letter",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 286 BGB",
+    "§ 288 BGB"
+   ],
+   "answer": "Wenn Sie auf diese Mahnung nicht leisten, kommen Sie durch die Mahnung in Verzug [bgb_verzug, § 286 BGB]. Während des Verzugs ist eine Geldschuld zu verzinsen, wobei der Verzugszinssatz für das Jahr fünf Prozentpunkte über dem Basiszinssatz beträgt [bgb_verzug, § 288 BGB]. Zudem ist die Geltendmachung eines weiteren Schadens nicht ausgeschlossen [bgb_verzug, § 288 BGB]. Für eine endgültige Entscheidung oder weitere Beratung wird empfohlen, einen Steuerberater, Lohnsteuerhilfeverein oder Mieterverein zu kontaktieren.",
+   "faithfulness_reason": "All statements regarding default, statutory interest, and additional damages are fully supported by the provided excerpts from §§ 286 and 288 BGB.",
+   "relevance_reason": "The answer accurately addresses every point of the question, matching the reference answer completely."
+  },
+  {
+   "id": "q004",
+   "lang": "de",
+   "category": "letter",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 355 AO",
+    "§ 357 AO",
+    "§ 347 AO"
+   ],
+   "answer": "Gegen den Steuerbescheid können Sie Einspruch einlegen [ao_einspruch, § 347 AO]. Laut Ihrem Schreiben ist das Finanzamt Leipzig II der Absender, und laut den Fakten gilt eine Frist bis zum 14.11.2026. Der Einspruch muss innerhalb eines Monats nach Bekanntgabe des Verwaltungsakts eingelegt werden [ao_einspruch, § 355 AO]. Sie müssen ihn schriftlich, elektronisch oder zur Niederschrift bei der Behörde einreichen, deren Verwaltungsakt angefochten wird (also dem Finanzamt Leipzig II) [ao_einspruch, § 357 AO]. Bei der Einlegung sollen Sie den Bescheid bezeichnen, angeben, inwieweit Sie ihn anfechten, und die Tatsachen sowie Beweismittel zur Begründung angeben [ao_einspruch, § 357 AO]. Für eine Entscheidung und Beratung in Steuerfragen empfiehlt es sich, einen Steuerberater oder Lohnsteuerhilfeverein zu Rate zu ziehen.",
+   "faithfulness_reason": "All statements regarding the legal options, deadlines, and formal requirements are supported by the provided statutory excerpts and facts.",
+   "relevance_reason": "The answer addresses all aspects of the question and matches the reference answer completely."
+  },
+  {
+   "id": "q005",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 162 AO",
+    "§ 162 AO",
+    "§ 162 AO"
+   ],
+   "answer": "Wenn Sie angeforderte Unterlagen nicht einreichen, verletzt dies Ihre Mitwirkungspflicht [ao_schaetzung, § 162 AO]. Das Finanzamt kann die Besteuerungsgrundlagen daraufhin schätzen [ao_schaetzung, § 162 AO]. Wenn es sich um bestimmte Aufzeichnungen über Geschäftsvorfälle handelt und diese nicht vorgelegt oder für unbrauchbar befunden werden, wird zudem gesetzlich vermutet, dass die steuerpflichtigen Einkünfte höher sind als erklärt, und ein möglicher Schätzungsrahmen kann zu Ihren Lasten ausgeschöpft werden [ao_schaetzung, § 162 AO]. Zudem kann für das Nichtvorlegen solcher Aufzeichnungen ein Zuschlag festgesetzt werden [ao_schaetzung, § 162 AO].",
+   "faithfulness_reason": "All statements made in the answer are accurately supported by the excerpts from § 162 AO.",
+   "relevance_reason": "The answer fully addresses the question and includes the core outcome of tax estimation as well as potential further statutory consequences."
+  },
+  {
+   "id": "q006",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 109 AO"
+   ],
+   "answer": "Ja, Fristen zur Einreichung von Steuererklärungen und Fristen, die von einer Finanzbehörde gesetzt sind, können grundsätzlich verlängert werden [ao_fristen, § 109 AO]. Solche Fristen können sogar nach ihrem Ablauf rückwirkend verlängert werden, insbesondere wenn es unbillig wäre, die durch den Fristablauf eingetretenen Rechtsfolgen bestehen zu lassen [ao_fristen, § 109 AO]. Die Finanzbehörde kann die Verlängerung zudem mit einer Nebenbestimmung versehen oder von einer Sicherheitsleistung abhängig machen [ao_fristen, § 109 AO]. Für eine Entscheidung über eine Fristverlängerung können Sie sich auch an einen Steuerberater oder Lohnsteuerhilfeverein wenden.",
+   "faithfulness_reason": "All legal statements regarding the extension of deadlines set by the tax office are fully supported by the provided text of § 109 AO.",
+   "relevance_reason": "The answer directly and comprehensively addresses the question, covering all key points from the reference answer."
+  },
+  {
+   "id": "q007",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 108 AO"
+   ],
+   "answer": "Fällt das Ende einer Frist auf einen Sonntag, einen gesetzlichen Feiertag oder einen Sonnabend, so endet die Frist mit dem Ablauf des nächstfolgenden Werktags [ao_fristen, § 108 AO].",
+   "faithfulness_reason": "The answer directly quotes the relevant statutory provision from the excerpts and is fully supported.",
+   "relevance_reason": "The answer directly and correctly addresses the user's question, matching the reference answer."
+  },
+  {
+   "id": "q008",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 4,
+   "citation_precision": 0.5,
+   "cited_sections": [
+    "§ 110 AO",
+    "§ 109 AO"
+   ],
+   "answer": "Wenn Sie ohne Verschulden verhindert waren, eine gesetzliche Frist einzuhalten, können Sie die sogenannte \"Wiedereinsetzung in den vorigen Stand\" beantragen [ao_fristen, § 110 AO]. Den Antrag müssen Sie innerhalb eines Monats nach Wegfall des Hindernisses stellen und die versäumte Handlung in dieser Frist nachholen [ao_fristen, § 110 AO]. Alternativ können abgelaufene Fristen unter bestimmten Voraussetzungen rückwirkend verlängert werden, insbesondere wenn es unbillig wäre, die Rechtsfolgen bestehen zu lassen [ao_fristen, § 109 AO]. Für eine verbindliche Entscheidung in Ihrem konkreten Fall empfiehlt sich die Beratung durch einen Steuerberater oder einen Lohnsteuerhilfeverein.",
+   "faithfulness_reason": "All legal statements regarding Wiedereinsetzung in den vorigen Stand and retroactive deadline extension are fully supported by the provided excerpts from §§ 110 and 109 AO.",
+   "relevance_reason": "The answer covers the key remedy and relevant time limits, though it omits the absolute one-year cutoff mentioned in the reference answer."
+  },
+  {
+   "id": "q009",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 122 AO"
+   ],
+   "answer": "Ein schriftlicher Verwaltungsakt wie ein Steuerbescheid, der durch die Post übermittelt wird, gilt bei einer Übermittlung im Inland am vierten Tage nach der Aufgabe zur Post als bekannt gegeben, und bei einer Übermittlung im Ausland einen Monat nach der Aufgabe zur Post [ao_bekanntgabe, § 122 AO]. Dies gilt jedoch nicht, wenn der Bescheid nicht oder zu einem späteren Zeitpunkt zugegangen ist [ao_bekanntgabe, § 122 AO]. Im Zweifel hat die Behörde den Zugang des Verwaltungsakts und den Zeitpunkt des Zugangs nachzuweisen [ao_bekanntgabe, § 122 AO].",
+   "faithfulness_reason": "All statements are fully supported by § 122 Absatz 2 AO in the provided excerpts.",
+   "relevance_reason": "The answer directly and accurately answers the question in full, aligning completely with the reference answer."
+  },
+  {
+   "id": "q010",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 355 AO"
+   ],
+   "answer": "Der Einspruch gegen Ihren Steuerbescheid muss innerhalb eines Monats nach Bekanntgabe des Verwaltungsakts eingelegt werden [ao_einspruch, § 355 AO].",
+   "faithfulness_reason": "The statement is directly and accurately supported by § 355 Abs. 1 AO.",
+   "relevance_reason": "The answer fully addresses the question and aligns perfectly with the reference answer."
+  },
+  {
+   "id": "q011",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 357 AO"
+   ],
+   "answer": "Den Einspruch müssen Sie schriftlich oder elektronisch einreichen oder zur Niederschrift erklären [ao_einspruch, § 357 AO]. Es genügt, wenn aus dem Einspruch hervorgeht, wer ihn eingelegt hat [ao_einspruch, § 357 AO]. Sie sollen dabei den Verwaltungsakt bezeichnen, gegen den sich der Einspruch richtet, angeben, inwieweit er angefochten wird, sowie die Tatsachen und Beweismittel zur Begründung anführen [ao_einspruch, § 357 AO]. Richten Sie den Einspruch an die Behörde, deren Verwaltungsakt angefochten wird (oder bei der der Antrag gestellt wurde) [ao_einspruch, § 357 AO]. Für eine verbindliche Entscheidung oder individuelle Beratung sollten Sie sich an einen Steuerberater oder Lohnsteuerhilfeverein wenden.",
+   "faithfulness_reason": "All statements accurately reflect the provisions of § 357 AO cited in the excerpts.",
+   "relevance_reason": "The answer directly and comprehensively addresses the required form and submission details for an objection."
+  },
+  {
+   "id": "q012",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 361 AO"
+   ],
+   "answer": "Durch die Einlegung eines Einspruchs wird die Vollziehung des angefochtenen Verwaltungsakts, wie zum Beispiel die Erhebung einer Abgabe oder Steuernachzahlung, grundsätzlich nicht gehemmt [ao_einspruch, § 361 AO]. Das bedeutet, dass Sie die Zahlung im Regelfall trotz des Einspruchs zunächst leisten müssen. Die Finanzbehörde kann jedoch auf Antrag die Vollziehung ganz oder teilweise aussetzen, insbesondere wenn ernstliche Zweifel an der Rechtmäßigkeit des Bescheids bestehen oder eine unbillige Härte vorliegt [ao_einspruch, § 361 AO]. Für eine verbindliche Entscheidung in Ihrer Situation sollten Sie einen Steuerberater oder Lohnsteuerhilfeverein kontaktieren.",
+   "faithfulness_reason": "All legal statements regarding the non-suspensive effect of an objection and the possibility of suspension of execution are fully supported by § 361 AO.",
+   "relevance_reason": "The answer directly and comprehensively addresses the question, accurately conveying all key points from the reference answer."
+  },
+  {
+   "id": "q013",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 240 AO"
+   ],
+   "answer": "Wenn eine Steuer nicht bis zum Ablauf des Fälligkeitstages gezahlt wird, beträgt der Säumniszuschlag für jeden angefangenen Monat der Säumnis 1 Prozent des abgerundeten rückständigen Steuerbetrags [ao_saeumnis, § 240 AO]. Dabei ist auf den nächsten durch 50 Euro teilbaren Betrag abzurunden [ao_saeumnis, § 240 AO]. Bei einer Säumnis von bis zu drei Tagen wird ein Säumniszuschlag nicht erhoben (gilt nicht bei bestimmten Zahlungen nach § 224 Absatz 2 Nummer 1 AO) [ao_saeumnis, § 240 AO].",
+   "faithfulness_reason": "All information provided is completely accurate and directly supported by § 240 AO in the sources.",
+   "relevance_reason": "The response answers the question fully, providing all key points from the reference answer plus the relevant grace period rule."
+  },
+  {
+   "id": "q014",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": false,
+   "hit_at_3": 0.0,
+   "faithfulness": 5,
+   "relevance": 1,
+   "citation_precision": null,
+   "cited_sections": [],
+   "answer": "Dazu enthalten die Quellen keine Angaben.",
+   "faithfulness_reason": "The assistant correctly states that the provided sources do not contain information on this topic.",
+   "relevance_reason": "The answer does not provide the information requested by the user and misses all key points of the reference answer."
+  },
+  {
+   "id": "q015",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 224 AO"
+   ],
+   "answer": "Bei einer Überweisung auf ein Konto der Finanzbehörde gilt die Zahlung an dem Tag als entrichtet, an dem der Betrag der Finanzbehörde gutgeschrieben wird [ao_zahlung, § 224 AO].",
+   "faithfulness_reason": "The answer accurately reflects the provision of § 224 AO directly from the provided source excerpt.",
+   "relevance_reason": "The answer directly and precisely answers the question, fully matching the reference answer."
+  },
+  {
+   "id": "q016",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 222 AO"
+   ],
+   "answer": "Ja, die Finanzbehörden können Ansprüche aus dem Steuerschuldverhältnis ganz oder teilweise stunden, wenn die Einziehung bei Fälligkeit eine erhebliche Härte für den Schuldner bedeuten würde und der Anspruch durch die Stundung nicht gefährdet erscheint [ao_zahlung, § 222 AO]. Die Stundung soll in der Regel nur auf Antrag und gegen Sicherheitsleistung gewährt werden [ao_zahlung, § 222 AO]. Für eine verbindliche Entscheidung oder individuelle Beratung wenden Sie sich am besten an einen Steuerberater oder Lohnsteuerhilfeverein.",
+   "faithfulness_reason": "Every legal statement is directly supported by § 222 AO from the sources.",
+   "relevance_reason": "The answer covers all key points of the question and matches the reference answer completely."
+  },
+  {
+   "id": "q017",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 227 AO"
+   ],
+   "answer": "Ja, die Finanzbehörden können Ansprüche aus dem Steuerschuldverhältnis ganz oder zum Teil erlassen, wenn deren Einziehung nach Lage des einzelnen Falls unbillig wäre [ao_zahlung, § 227 AO]. Für eine Entscheidung in dieser Angelegenheit sollten Sie sich an einen Steuerberater oder einen Lohnsteuerhilfeverein wenden.",
+   "faithfulness_reason": "Every legal statement is directly supported by the excerpt from § 227 AO.",
+   "relevance_reason": "The answer fully addresses the question with all key points corresponding to the reference answer."
+  },
+  {
+   "id": "q018",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 152 AO",
+    "§ 152 AO"
+   ],
+   "answer": "Ein Verspätungszuschlag kann gegen denjenigen festgesetzt werden, der seiner Verpflichtung zur Abgabe einer Steuererklärung nicht oder nicht fristgemäß nachkommst [ao_steuererklaerung, § 152 AO]. Von der Festsetzung ist abzusehen, wenn glaubhaft gemacht wird, dass die Verspätung entschuldbar ist [ao_steuererklaerung, § 152 AO]. Abweichend davon ist ein Verspätungszuschlag zwingend festzusetzen, wenn eine Steuererklärung, die sich auf ein Kalenderjahr oder einen gesetzlich bestimmten Zeitpunkt bezieht, bestimmte Fristen überschreitet (zum Beispiel nicht binnen 14 Monaten nach Ablauf des Kalenderjahrs abgegeben wurde) [ao_steuererklaerung, § 152 AO], es sei denn, es greifen gesetzliche Ausnahmeregelungen wie eine Fristverlängerung [ao_steuererklaerung, § 152 AO].",
+   "faithfulness_reason": "All statements are fully supported by § 152 AO provided in the excerpts.",
+   "relevance_reason": "The answer accurately addresses all parts of the question, matching the key points of the reference answer."
+  },
+  {
+   "id": "q019",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 149 AO"
+   ],
+   "answer": "Soweit die Steuergesetze nichts anderes bestimmen, sind Steuererklärungen, die sich auf ein Kalenderjahr beziehen, spätestens sieben Monate nach Ablauf des Kalenderjahres abzugeben [ao_steuererklaerung, § 149 AO].",
+   "faithfulness_reason": "The answer directly reflects the statutory wording of § 149 Abs. 2 AO provided in the excerpts.",
+   "relevance_reason": "The answer precisely addresses the question and provides the exact rule and timeframe stated in the reference answer."
+  },
+  {
+   "id": "q020",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 129 AO"
+   ],
+   "answer": "Ja, das Finanzamt kann Schreibfehler, Rechenfehler und ähnliche offenbare Unrichtigkeiten, die beim Erlass eines Verwaltungsakts unterlaufen sind, jederzeit berichtigen [ao_aenderung, § 129 AO]. Bei einem berechtigten Interesse des Beteiligten muss sogar berichtigt werden [ao_aenderung, § 129 AO]. Wenn Sie die Berichtigung wünschen, kann das Finanzamt verlangen, dass Sie das Schriftstück vorlegen, das berichtigt werden soll [ao_aenderung, § 129 AO].",
+   "faithfulness_reason": "Every claim in the answer is directly and accurately supported by § 129 AO in the provided excerpts.",
+   "relevance_reason": "The answer fully addresses the question and includes all key points found in the reference answer."
+  },
+  {
+   "id": "q021",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 164 AO"
+   ],
+   "answer": "Ein Steuerbescheid kann unter dem Vorbehalt der Nachprüfung festgesetzt werden, solange der Steuerfall nicht abschließend geprüft ist [ao_festsetzung, § 164 AO]. Dies bedarf keiner Begründung [ao_festsetzung, § 164 AO]. Solange dieser Vorbehalt wirksam ist, kann die Steuerfestsetzung jederzeit aufgehoben oder geändert werden [ao_festsetzung, § 164 AO]. Auch Sie als Steuerpflichtiger können jederzeit die Aufhebung oder Änderung beantragen [ao_festsetzung, § 164 AO]. Der Vorbehalt kann jederzeit aufgehoben werden und entfällt spätestens, wenn die Festsetzungsfrist abläuft [ao_festsetzung, § 164 AO]. Für eine endgültige Entscheidung oder für weitere Fragen empfehlen wir, einen Steuerberater oder Lohnsteuerhilfeverein zu konsultieren.",
+   "faithfulness_reason": "Every legal statement is accurately taken from and supported by § 164 AO in the provided excerpts.",
+   "relevance_reason": "The answer fully addresses the question, covering all key points specified in the reference answer."
+  },
+  {
+   "id": "q022",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 0.6666666666666666,
+   "cited_sections": [
+    "§ 165 AO",
+    "§ 172 AO",
+    "§ 165 AO"
+   ],
+   "answer": "Ein Steuerbescheid kann vorläufig festgesetzt werden, soweit ungewiss ist, ob die Voraussetzungen für die Entstehung einer Steuer eingetreten sind [ao_festsetzung, § 165 AO]. Das gilt zum Beispiel, wenn die Vereinbarkeit oder Auslegung eines Steuergesetzes Gegenstand eines Verfahrens bei einem Gericht (wie dem Europäischen Gerichtshof, dem Bundesverfassungsgericht oder dem Bundesfinanzhof) ist [ao_festsetzung, § 165 AO]. Umfang und Grund der Vorläufigkeit müssen im Bescheid angegeben werden [ao_festsetzung, § 165 AO]. Ein vorläufiger Steuerbescheid kann unter bestimmten Bedingungen geändert oder aufgehoben werden [ao_aenderung, § 172 AO] [ao_festsetzung, § 165 AO]. Sobald die Ungewissheit beseitigt ist, wird die vorläufige Festsetzung aufgehoben, geändert oder für endgültig erklärt [ao_festsetzung, § 165 AO]. Für eine Entscheidung wird empfohlen, einen Steuerberater oder Lohnsteuerhilfeverein zu fragen.",
+   "faithfulness_reason": "All statements are fully supported by the provided statutory excerpts from § 165 AO and § 172 AO.",
+   "relevance_reason": "The answer accurately addresses what a provisional tax assessment means, covering all key points from the reference answer."
+  },
+  {
+   "id": "q023",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 173 AO"
+   ],
+   "answer": "Steuerbescheide können geändert oder aufgehoben werden, wenn nachträglich Tatsachen oder Beweismittel bekannt werden, die zu einer niedrigeren Steuer führen, sofern den Steuerpflichtigen kein grobes Verschulden daran trifft, dass diese erst nachträglich bekannt wurden [ao_aenderung, § 173 AO]. Für eine Entscheidung über solche Fragen sollten Sie sich an einen Steuerberater oder Lohnsteuerhilfeverein wenden.",
+   "faithfulness_reason": "The answer accurately reflects the conditions of § 173 AO as provided in the source excerpt without any unsupported claims.",
+   "relevance_reason": "The answer addresses the user's question completely and matches the key points of the reference answer."
+  },
+  {
+   "id": "q024",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 0.75,
+   "cited_sections": [
+    "§ 162 AO",
+    "§ 90 AO",
+    "§ 93 AO",
+    "§ 93 AO"
+   ],
+   "answer": "Ja, Beteiligte sind verpflichtet, bei der Ermittlung des Sachverhalts durch das Finanzamt mitzuwirken [ao_mitwirkung, § 90 AO]. Sie müssen die für die Besteuerung erheblichen Tatsachen vollständig und wahrheitsgemäß offenlegen, Beweismittel angeben [ao_mitwirkung, § 90 AO] und die erforderlichen Auskünfte erteilen [ao_mitwirkung, § 93 AO]. Die Auskünfte müssen wahrheitsgemäß nach bestem Wissen und Gewissen gegeben werden [ao_mitwirkung, § 93 AO]. Wenn Sie keine ausreichenden Aufklärungen geben können, weitere Auskünfte verweigern oder Ihre Mitwirkungspflicht verletzen, darf das Finanzamt die Besteuerungsgrundlagen schätzen [ao_schaetzung, § 162 AO].",
+   "faithfulness_reason": "All statements and statutory references are fully supported by the provided excerpts from §§ 90, 93, and 162 AO.",
+   "relevance_reason": "The answer directly addresses the question and covers all key aspects outlined in the reference answer."
+  },
+  {
+   "id": "q025",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 0.0,
+   "faithfulness": 5,
+   "relevance": 4,
+   "citation_precision": 0.0,
+   "cited_sections": [
+    "§ 92 AO",
+    "§ 90 AO"
+   ],
+   "answer": "Das Finanzamt kann im Rahmen seiner Ermittlungen Urkunden und Akten beiziehen und sich der Beweismittel bedienen, die es nach pflichtgemäßem Ermessen für erforderlich hält [ao_mitwirkung, § 92 AO]. Beteiligte sind zudem zur Mitwirkung bei der Ermittlung des Sachverhalts verpflichtet, indem sie steuerlich erhebliche Tatsachen offenlegen und Beweismittel angeben [ao_mitwirkung, § 90 AO]. Für eine rechtliche Beurteilung oder weitergehende steuerliche Fragen wird empfohlen, einen Steuerberater oder einen Lohnsteuerhilfeverein zu konsultieren.",
+   "faithfulness_reason": "All statements made in the answer are strictly supported by § 90 and § 92 AO as provided in the excerpts.",
+   "relevance_reason": "The answer provides the correct legal basis from the available sources, but does not provide an explicit, direct 'Ja' upfront to clearly answer the question."
+  },
+  {
+   "id": "q026",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 1,
+   "relevance": 2,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 329 AO"
+   ],
+   "answer": "Das einzelne Zwangsgeld des Finanzamts darf höchstens 25.000 Euro übersteigen [ao_zwangsmittel, § 329 AO]. Für eine verbindliche Entscheidung in Ihrem konkreten Fall empfehlen wir, einen Steuerberater oder einen Lohnsteuerhilfeverein zu Rate zu ziehen.",
+   "faithfulness_reason": "The answer mixes up the statutory phrasing and contradicts the source by stating that the fine may at most exceed 25,000 euros ('darf höchstens 25.000 Euro übersteigen') instead of stating that it must not exceed 25,000 euros.",
+   "relevance_reason": "Due to the mangled wording, the answer states the opposite of the legal maximum limit, largely failing to provide a clear and correct answer to the question."
+  },
+  {
+   "id": "q027",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 332 AO"
+   ],
+   "answer": "Nein, das Finanzamt darf ein Zwangsgeld nicht ohne vorherige Androhung festsetzen [ao_zwangsmittel, § 332 AO]. Zwangsmittel müssen grundsätzlich schriftlich angedroht werden, wobei eine angemessene Frist zur Erfüllung der Verpflichtung zu bestimmen ist [ao_zwangsmittel, § 332 AO]. Für eine Entscheidung wird empfohlen, einen Steuerberater oder Lohnsteuerhilfeverein zu fragen.",
+   "faithfulness_reason": "All legal statements in the answer are accurately based on and cited from § 332 AO.",
+   "relevance_reason": "The answer directly answers the user's question with the essential points found in the reference answer."
+  },
+  {
+   "id": "q028",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 259 AO",
+    "§ 254 AO"
+   ],
+   "answer": "Das Finanzamt darf mit der Vollstreckung grundsätzlich erst beginnen, wenn die Leistung fällig ist, der Schuldner zur Leistung, Duldung oder Unterlassung aufgefordert worden ist (Leistungsgebot) und seit dieser Aufforderung mindestens eine Woche verstrichen ist [ao_vollstreckung, § 254 AO]. Eine Mahnung soll in der Regel mit einer Zahlungsfrist von einer Woche vor Beginn der Vollstreckung erfolgen [ao_vollstreckung, § 259 AO]. Soweit der Schuldner eine Leistung aus einer Steueranmeldung nicht erbracht hat, ist ein Leistungsgebot nicht erforderlich [ao_vollstreckung, § 254 AO]. Für eine verbindliche Entscheidung oder bei weiteren Fragen wenden Sie sich am besten an einen Steuerberater oder einen Lohnsteuerhilfeverein.",
+   "faithfulness_reason": "All statements made in the answer are strictly supported by the provided statutory excerpts (§ 254 AO and § 259 AO).",
+   "relevance_reason": "The answer fully addresses the question and includes all key points found in the reference answer."
+  },
+  {
+   "id": "q029",
+   "lang": "de",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 233a AO",
+    "§ 233a AO"
+   ],
+   "answer": "Ja, Steuernachforderungen (wie bei der Einkommen-, Körperschaft-, Vermögen-, Umsatz- oder Gewerbesteuer) führen zu einem Unterschiedsbetrag, der zu verzinsen ist [ao_saeumnis, § 233a AO]. Der Zinslauf beginnt grundsätzlich 15 Monate nach Ablauf des Kalenderjahres, in dem die Steuer entstanden ist (bzw. 23 Monate bei bestimmten Einkünften aus Land- und Forstwirtschaft) [ao_saeumnis, § 233a AO]. Für eine endgültige Entscheidung und bei Fragen zu Ausnahmen oder Erlassen (etwa nach § 163 oder § 227 AO) wird empfohlen, einen Steuerberater oder Lohnsteuerhilfeverein zu fragen [ao_saeumnis, § 233a AO].",
+   "faithfulness_reason": "All statements made in the answer are accurately supported by the provided text of § 233a AO.",
+   "relevance_reason": "The answer directly and comprehensively addresses the question, covering all key points from the reference answer."
+  },
+  {
+   "id": "q030",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 551 BGB"
+   ],
+   "answer": "Die Mietkaution darf höchstens das Dreifache der auf einen Monat entfallenden Miete ohne die als Pauschale oder als Vorauszahlung ausgewiesenen Betriebskosten betragen [bgb_kaution, § 551 BGB].",
+   "faithfulness_reason": "The answer accurately reflects the statutory limit defined in § 551 Abs. 1 BGB as provided in the source excerpt.",
+   "relevance_reason": "The answer directly and fully addresses the question with all relevant details."
+  },
+  {
+   "id": "q031",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 551 BGB"
+   ],
+   "answer": "Nein, Sie müssen die Kaution (wenn als Geldsumme bereitzustellen) nicht auf einmal zahlen, sondern sind zu drei gleichen monatlichen Teilzahlungen berechtigt [bgb_kaution, § 551 BGB]. Die erste Teilzahlung ist zu Beginn des Mietverhältnisses fällig, und die weiteren Teilzahlungen werden zusammen mit den unmittelbar folgenden Mietzahlungen fällig [bgb_kaution, § 551 BGB]. Abweichende Vereinbarungen zum Nachteil des Mieters sind unwirksam [bgb_kaution, § 551 BGB]. Für eine Entscheidung wird empfohlen, einen Mieterverein zu fragen.",
+   "faithfulness_reason": "All statements are fully supported by § 551 BGB from the provided excerpts.",
+   "relevance_reason": "The answer directly and comprehensively addresses the question, matching all points of the reference answer."
+  },
+  {
+   "id": "q032",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 556 BGB"
+   ],
+   "answer": "Die Abrechnung ist dem Mieter spätestens bis zum Ablauf des zwölften Monats nach Ende des Abrechnungszeitraums mitzuteilen [bgb_betriebskosten, § 556 BGB]. Nach Ablauf dieser Frist ist die Geltendmachung einer Nachforderung durch den Vermieter ausgeschlossen, es sei denn, der Vermieter hat die verspätete Geltendmachung nicht zu vertreten [bgb_betriebskosten, § 556 BGB].",
+   "faithfulness_reason": "All statements are fully supported by and directly quote § 556 Abs. 3 BGB from the provided excerpts.",
+   "relevance_reason": "The answer accurately addresses the question and includes all key points matching the reference answer."
+  },
+  {
+   "id": "q033",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 556 BGB"
+   ],
+   "answer": "Einwendungen gegen die Abrechnung hat der Mieter dem Vermieter spätestens bis zum Ablauf des zwölften Monats nach Zugang der Abrechnung mitzuteilen [bgb_betriebskosten, § 556 BGB]. Nach Ablauf dieser Frist kann der Mieter Einwendungen nicht mehr geltend machen, es sei denn, er hat die verspätete Geltendmachung nicht zu vertreten [bgb_betriebskosten, § 556 BGB]. Für eine Entscheidung wird empfohlen, einen Mieterverein oder einen Rechtsanwalt zu konsultieren.",
+   "faithfulness_reason": "Every claim in the answer is directly supported by the excerpt of § 556 Abs. 3 BGB.",
+   "relevance_reason": "The answer directly and comprehensively addresses the question, matching the key points of the reference answer."
+  },
+  {
+   "id": "q034",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 556 BGB"
+   ],
+   "answer": "Ja, der Vermieter muss Ihnen auf Verlangen Einsicht in die der Abrechnung zugrundeliegenden Belege gewähren [bgb_betriebskosten, § 556 BGB]. Der Vermieter ist dabei auch berechtigt, die Belege elektronisch bereitzustellen [bgb_betriebskosten, § 556 BGB].",
+   "faithfulness_reason": "The answer accurately cites and reflects the provisions of § 556 BGB without any unsupported claims.",
+   "relevance_reason": "The answer fully addresses the question and aligns directly with the reference answer."
+  },
+  {
+   "id": "q035",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 1 BetrKV"
+   ],
+   "answer": "Nein, weder Verwaltungskosten noch Instandhaltungs- und Instandsetzungskosten (Reparaturkosten) gehören zu den Betriebskosten [betrkv, § 1 BetrKV]. Zu den Verwaltungskosten zählen insbesondere die Kosten der zur Verwaltung des Gebäudes erforderlichen Arbeitskräfte und Einrichtungen, die Kosten der Aufsicht, der Wert der vom Vermieter persönlich geleisteten Verwaltungsarbeit, Kosten für Prüfungen des Jahresabschlusses und für die Geschäftsführung [betrkv, § 1 BetrKV]. Zu den Instandhaltungs- und Instandsetzungskosten gehören die Kosten, die während der Nutzungsdauer aufgewendet werden müssen, um Mängel durch Abnutzung, Alterung und Witterungseinwirkung ordnungsgemäß zu beseitigen [betrkv, § 1 BetrKV]. Für eine Entscheidung in Einzelfällen wird empfohlen, einen Mieterverein zu Rate zu ziehen.",
+   "faithfulness_reason": "Every legal statement is fully supported by § 1 BetrKV.",
+   "relevance_reason": "The answer directly and comprehensively addresses the question in full accordance with the reference answer."
+  },
+  {
+   "id": "q036",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 2 BetrKV",
+    "§ 556 BGB"
+   ],
+   "answer": "Ja, der Vermieter darf die Grundsteuer über die Nebenkosten abrechnen, da sie zu den laufenden öffentlichen Lasten des Grundstücks und damit zu den umlagefähigen Betriebskosten gehört [betrkv, § 2 BetrKV]. Voraussetzung ist in der Regel, dass die Vertragsparteien vereinbart haben, dass der Mieter die Betriebskosten trägt [bgb_betriebskosten, § 556 BGB].",
+   "faithfulness_reason": "Every claim in the answer is completely supported by the cited legal provisions.",
+   "relevance_reason": "The answer accurately and concisely addresses the user's question, capturing all key elements of the reference answer."
+  },
+  {
+   "id": "q037",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 558b BGB"
+   ],
+   "answer": "Sie haben für die Zustimmung zu einer Mieterhöhung Zeit bis zum Ablauf des zweiten Kalendermonats nach dem Zugang des Verlangens [bgb_mieterhoehung, § 558b BGB]. Stimmen Sie bis zu diesem Zeitpunkt nicht zu, kann der Vermieter auf Erteilung der Zustimmung klagen [bgb_mieterhoehung, § 558b BGB].",
+   "faithfulness_reason": "All statements are fully supported by § 558b Abs. 2 BGB in the provided sources.",
+   "relevance_reason": "The answer directly and accurately addresses the question, matching the reference answer completely."
+  },
+  {
+   "id": "q038",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 558b BGB"
+   ],
+   "answer": "Wenn Sie der Mieterhöhung zustimmen, schulden Sie die erhöhte Miete mit Beginn des dritten Kalendermonats nach dem Zugang des Erhöhungsverlangens [bgb_mieterhoehung, § 558b BGB].",
+   "faithfulness_reason": "The answer directly cites and accurately reflects the text of § 558b Abs. 1 BGB from the provided sources.",
+   "relevance_reason": "The answer fully addresses the question and aligns completely with the reference answer."
+  },
+  {
+   "id": "q039",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 558 BGB"
+   ],
+   "answer": "Bei einer Mieterhöhung bis zur ortsüblichen Vergleichsmiete darf sich die Miete innerhalb von drei Jahren grundsätzlich nicht um mehr als 20 vom Hundert erhöhen (Kappungsgrenze) [bgb_mieterhoehung, § 558 BGB]. Dieser Prozentsatz kann in bestimmten Gebieten mit gefährdeter Wohnraumversorgung durch eine Rechtsverordnung auf 15 vom Hundert abgesenkt werden [bgb_mieterhoehung, § 558 BGB]. Erhöhungen aufgrund von Modernisierungsmaßnahmen oder Veränderungen der Betriebskosten werden dabei nicht berücksichtigt [bgb_mieterhoehung, § 558 BGB]. Für verbindliche Entscheidungen und Einzelfallprüfungen wird empfohlen, einen Mieterverein oder einen Rechtsanwalt zu konsultieren.",
+   "faithfulness_reason": "All statements are fully supported by § 558 Abs. 3 BGB from the provided excerpts.",
+   "relevance_reason": "The answer accurately addresses every part of the question and matches all key points of the reference answer."
+  },
+  {
+   "id": "q040",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 558a BGB"
+   ],
+   "answer": "Das Mieterhöhungsverlangen muss dem Mieter in Textform erklärt und begründet werden [bgb_mieterhoehung, § 558a BGB]. Zur Begründung kann der Vermieter insbesondere Bezug nehmen auf: 1. einen Mietspiegel, 2. eine Auskunft aus einer Mietdatenbank, 3. ein mit Gründen versehenes Gutachten eines öffentlich bestellten und vereidigten Sachverständigen oder 4. entsprechende Entgelte für einzelne vergleichbare Wohnungen, wobei hierfür die Benennung von drei Wohnungen genügen reicht [bgb_mieterhoehung, § 558a BGB]. Wenn die Wohnung Angaben in einem qualifizierten Mietspiegel enthält, muss der Vermieter diese Angaben außerdem in seinem Verlangen mitteilen, selbst wenn er die Erhöhung auf ein anderes Begründungsmittel stützt [bgb_mieterhoehung, § 558a BGB]. Bei der Bezugnahme auf einen Mietspiegel, der Spannen enthält, reicht es aus, wenn die verlangte Miete innerhalb der Spanne liegt [bgb_mieterhoehung, § 558a BGB]. Für eine individuelle Beratung wenden Sie sich am besten an einen Mieterverein oder einen Steuerberater.",
+   "faithfulness_reason": "Every legal statement is fully accurate and supported by the cited excerpt (§ 558a BGB).",
+   "relevance_reason": "The answer covers all required points from the reference answer and provides clear, comprehensive details."
+  },
+  {
+   "id": "q041",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 559 BGB",
+    "§ 559 BGB",
+    "§ 559 BGB"
+   ],
+   "answer": "Nach durchgeführten Modernisierungsmaßnahmen kann der Vermieter die jährliche Miete um 8 Prozent der für die Wohnung aufgewendeten Kosten erhöhen [bgb_modernisierung, § 559 BGB]. Allerdings gibt es hierbei Obergrenzen (Kappungsgrenzen) innerhalb von sechs Jahren: Die monatliche Miete darf sich im Regelfall um nicht mehr als 3 Euro je Quadratmeter Wohnfläche erhöhen [bgb_modernisierung, § 559 BGB]. Betrug die monatliche Miete vor der Erhöhung weniger als 7 Euro pro Quadratmeter, liegt die Grenze bei höchstens 2 Euro je Quadratmeter [bgb_modernisierung, § 559 BGB]. Bei bestimmten Heizungsanlagen darf sich die monatliche Miete um maximal 0,50 Euro je Quadratmeter innerhalb von sechs Jahren erhöhen [bgb_modernisierung, § 559 BGB]. Eine Mieterhöhung ist zudem ausgeschlossen, soweit sie für den Mieter eine unbillige Härte bedeuten würde [bgb_modernisierung, § 559 BGB]. Für eine konkrete Entscheidung wird empfohlen, einen Mieterverein oder einen Steuerberater bzw. Rechtsbeistand zu Rate zu ziehen.",
+   "faithfulness_reason": "All legal statements regarding the 8 percent increase and the respective caps are fully supported by the provided text of § 559 BGB.",
+   "relevance_reason": "The answer directly answers the question and covers all key aspects mentioned in the reference answer."
+  },
+  {
+   "id": "q042",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 536 BGB"
+   ],
+   "answer": "Ja, bei einem Mangel, der die Tauglichkeit der Wohnung zum vertragsgemäßen Gebrauch aufhebt oder mindert, sind Sie für diese Zeit von der Miete befreit oder zahlen nur eine angemessen herabgesetzte Miete [bgb_mietvertrag, § 536 BGB]. Eine unerhebliche Minderung bleibt dabei außer Betracht [bgb_mietvertrag, § 536 BGB]. Bei Wohnraum ist eine zum Nachteil des Mieters abweichende Vereinbarung unwirksam [bgb_mietvertrag, § 536 BGB]. Für eine verbindliche Entscheidung empfiehlt es sich, einen Mieterverein oder Rechtsanwalt zu konsultieren.",
+   "faithfulness_reason": "Every legal statement is accurately derived from and supported by § 536 BGB in the provided excerpts.",
+   "relevance_reason": "The answer directly addresses the user's question and accurately conveys all key points from the reference answer."
+  },
+  {
+   "id": "q043",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 4,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 573c BGB"
+   ],
+   "answer": "Als Mieter ist die ordentliche Kündigung spätestens am dritten Werktag eines Kalendermonats zum Ablauf des übernächsten Monats zulässig [bgb_kuendigung, § 573c BGB]. Vereinbarungen, die zum Nachteil des Mieters von dieser Frist abweichen, sind unwirksam [bgb_kuendigung, § 573c BGB]. Für Entscheidungen im Einzelfall empfehlen wir, einen Mieterverein oder einen Rechtsanwalt zu konsultieren.",
+   "faithfulness_reason": "All statements made in the answer are accurately supported by the provided excerpt from § 573c BGB.",
+   "relevance_reason": "The answer provides the correct notice period according to the reference answer, but misses the secondary detail that the notice must be in written form (§ 568 BGB)."
+  },
+  {
+   "id": "q044",
+   "lang": "de",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 573 BGB"
+   ],
+   "answer": "Nein, Ihr Vermieter darf Ihnen nicht ohne Grund kündigen. Für eine ordentliche Kündigung muss der Vermieter ein berechtigtes Interesse an der Beendigung des Mietverhältnisses haben [bgb_kuendigung, § 573 BGB]. Ein solches berechtigtes Interesse liegt insbesondere vor, wenn Sie Ihre vertraglichen Pflichten schuldhaft nicht unerheblich verletzt haben, der Vermieter die Räume für sich oder seine Familienangehörigen benötigt (Eigenbedarf) oder er durch das Mietverhältnis an einer angemessenen wirtschaftlichen Verwertung gehindert ist [bgb_kuendigung, § 573 BGB]. Eine Kündigung zum Zwecke der Mieterhöhung ist ausgeschlossen [bgb_kuendigung, § 573 BGB]. Zudem müssen die Gründe für das berechtigte Interesse in dem Kündigungsschreiben angegeben werden [bgb_kuendigung, § 573 BGB]. Für eine Entscheidung wird empfohlen, einen Mieterverein zu Rate zu ziehen.",
+   "faithfulness_reason": "Every legal statement is directly supported by § 573 BGB from the provided excerpts.",
+   "relevance_reason": "The answer directly answers the question and covers all key points of the reference answer."
+  },
+  {
+   "id": "q045",
+   "lang": "de",
+   "category": "payment",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 286 BGB"
+   ],
+   "answer": "Mit einer offenen Rechnung kommen Sie in Verzug, wenn Sie nach einer Mahnung des Gläubigers, die nach Eintritt der Fälligkeit erfolgt, nicht leisten [bgb_verzug, § 286 BGB]. Einer Mahnung bedarf es unter anderem dann nicht, wenn für die Leistung eine Zeit nach dem Kalender bestimmt ist [bgb_verzug, § 286 BGB], oder bei einer Entgeltforderung spätestens 30 Tage nach Fälligkeit und Zugang einer Rechnung oder gleichwertigen Zahlungsaufstellung (gegenüber Verbrauchern gilt dies jedoch nur, wenn in der Rechnung oder Zahlungsaufstellung besonders auf diese Folgen hingewiesen wurde) [bgb_verzug, § 286 BGB]. Sie kommen zudem nicht in Verzug, solange die Leistung infolge eines Umstands unterbleibt, den Sie nicht zu vertreten haben [bgb_verzug, § 286 BGB].",
+   "faithfulness_reason": "All statements are directly derived from and supported by the cited excerpts from § 286 BGB.",
+   "relevance_reason": "The answer directly and comprehensively addresses the question, including all key points from the reference answer."
+  },
+  {
+   "id": "q046",
+   "lang": "de",
+   "category": "payment",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 288 BGB",
+    "§ 247 BGB"
+   ],
+   "answer": "Für eine Geldschuld während des Verzugs beträgt der Verzugszinssatz für das Jahr fünf Prozentpunkte über dem Basiszinssatz [bgb_verzug, § 288 BGB]. Der Basiszinssatz beträgt derzeit 3,62 Prozent [bgb_verzug, § 247 BGB]. Für eine Entscheidung wird empfohlen, einen Steuerberater, Lohnsteuerhilfeverein oder Mieterverein zu fragen.",
+   "faithfulness_reason": "All statements, including the interest rate calculation and the specific base rate cited, are fully supported by the provided statutory excerpts.",
+   "relevance_reason": "The answer directly and accurately answers the question regarding default interest for consumers, matching the reference answer."
+  },
+  {
+   "id": "q047",
+   "lang": "en",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 355 AO"
+   ],
+   "answer": "You have one month after the announcement of the administrative act (tax assessment) to file an objection [ao_einspruch, § 355 AO]. For a tax return (Steueranmeldung), the objection must be filed within one month of its receipt by the tax authority, or within one month of becoming aware of the approval in certain cases [ao_einspruch, § 355 AO]. For a decision regarding this matter, we recommend asking a Steuerberater, Lohnsteuerhilfeverein or Mieterverein.",
+   "faithfulness_reason": "All legal statements regarding the one-month deadline and the relevant exceptions are directly supported by § 355 AO.",
+   "relevance_reason": "The answer directly and clearly answers the user's question, fully matching the reference answer."
+  },
+  {
+   "id": "q048",
+   "lang": "en",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 4,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 240 AO"
+   ],
+   "answer": "If a tax is not paid by the due date, a late payment surcharge (Säumniszuschlag) of 1 percent is charged for every started month of delay on the rounded down arrears tax amount, where the amount is rounded down to the nearest multiple of 50 euros [ao_saeumnis, § 240 AO].",
+   "faithfulness_reason": "All statements accurately reflect the provisions of § 240 (1) AO cited in the excerpts.",
+   "relevance_reason": "The answer accurately explains the core calculation formula, but omits the three-day grace period included in the reference answer."
+  },
+  {
+   "id": "q049",
+   "lang": "en",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 551 BGB"
+   ],
+   "answer": "No, that is not allowed. The security deposit (Mietsicherheit) may amount to a maximum of three times the monthly rent excluding any operating costs (utilities) that are designated as a flat rate or advance payment [bgb_kaution, § 551 BGB]. Any agreement that differs to the disadvantage of the tenant is ineffective [bgb_kaution, § 551 BGB].",
+   "faithfulness_reason": "All statements are fully supported by § 551 BGB in the provided excerpts.",
+   "relevance_reason": "The answer directly addresses the question and includes all key points found in the reference answer."
+  },
+  {
+   "id": "q050",
+   "lang": "en",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 556 BGB"
+   ],
+   "answer": "According to the sources, the billing statement must be communicated to the tenant no later than the end of the twelfth month following the end of the billing period [bgb_betriebskosten, § 556 BGB]. After this deadline has passed, the assertion of an additional payment by the landlord is excluded, unless the landlord is not responsible for the delayed assertion [bgb_betriebskosten, § 556 BGB].",
+   "faithfulness_reason": "All statements are fully supported by the provided excerpt from § 556 BGB.",
+   "relevance_reason": "The answer directly addresses the question and includes all key points found in the reference answer."
+  },
+  {
+   "id": "q051",
+   "lang": "en",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 558b BGB"
+   ],
+   "answer": "If you do not consent to the rent increase by the end of the second calendar month after the request was received, the landlord can file a lawsuit to obtain your consent [bgb_mieterhoehung, § 558b BGB]. This lawsuit must be filed within three additional months [bgb_mieterhoehung, § 558b BGB]. For decisions, please consult a Mieterverein or a Steuerberater.",
+   "faithfulness_reason": "Every claim is fully supported by the provided excerpt from § 558b BGB.",
+   "relevance_reason": "The answer directly and accurately addresses the question, matching all key details of the reference answer."
+  },
+  {
+   "id": "q052",
+   "lang": "en",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 222 AO"
+   ],
+   "answer": "Yes, tax authorities can defer tax payment claims (Stundung) in whole or in part if collecting the tax upon maturity would cause considerable hardship for the debtor and the claim does not appear endangered by the deferral [ao_zahlung, § 222 AO]. A deferral is generally granted upon request and can be made conditional on the provision of security [ao_zahlung, § 222 AO]. For a decision, recommend asking a Steuerberater, Lohnsteuerhilfeverein or Mieterverein.",
+   "faithfulness_reason": "All substantive statements are accurately supported by the cited source excerpt from § 222 AO.",
+   "relevance_reason": "The response clearly answers the user's question, including all key requirements and conditions mentioned in the reference answer."
+  },
+  {
+   "id": "q053",
+   "lang": "en",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 152 AO",
+    "§ 152 AO",
+    "§ 162 AO",
+    "§ 149 AO"
+   ],
+   "answer": "If you do not file your tax return, a late-filing penalty (Verspätungszuschlag) can be imposed [ao_steuererklaerung, § 152 AO]. In cases of non-submission, this penalty is calculated up to the day the tax assessment becomes effective [ao_steuererklaerung, § 152 AO]. Furthermore, if the tax authority cannot determine or calculate the taxation bases, it is required to estimate them [ao_schaetzung, § 162 AO]. The obligation to submit a tax return also remains in place even if the tax authority has estimated the taxation bases [ao_steuererklaerung, § 149 AO].",
+   "faithfulness_reason": "All statements are fully supported by the provided excerpts from § 152, § 162, and § 149 AO.",
+   "relevance_reason": "The answer addresses all parts of the question and includes all key points found in the reference answer."
+  },
+  {
+   "id": "q054",
+   "lang": "en",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 122 AO"
+   ],
+   "answer": "A written administrative act (such as a tax assessment) transmitted by post is considered delivered on the fourth day after it is handed over to the postal service for domestic transmission, and one month after being handed over for transmission abroad [ao_bekanntgabe, § 122 AO]. However, this does not apply if it was not received or was received at a later date [ao_bekanntgabe, § 122 AO]. In case of doubt, the authority must prove both the receipt of the administrative act and the exact time of receipt [ao_bekanntgabe, § 122 AO].",
+   "faithfulness_reason": "Every claim in the answer is fully supported by § 122 AO in the provided sources.",
+   "relevance_reason": "The answer directly and accurately addresses when a postal tax assessment is deemed delivered, including both domestic and international scenarios and the exception rules."
+  },
+  {
+   "id": "q055",
+   "lang": "fa",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 240 AO"
+   ],
+   "answer": "اگر مالیاتی تا پایان مهلت پرداخت نشود، به ازای هر ماه شروع‌شده‌ی تأخیر، مبلغی به عنوان جریمه‌ی تأخیر (Säumniszuschlag) معادل ۱ درصد از مبلغ مالیات معوقه که به پایین‌ترین مبلغ قابل تقسیم بر ۵۰ یورو گرد شده است، تعلق می‌گیرد [ao_saeumnis, § 240 AO]. این جریمه‌ی تأخیر در صورتی که تأخیر بیش از سه روز نباشد، مطالبه نمی‌شود [ao_saeumnis, § 240 AO].",
+   "faithfulness_reason": "All statements about the late-payment surcharge, the 1 percent rate per started month, rounding down to multiples of 50 euros, and the 3-day grace period are directly supported by § 240 AO.",
+   "relevance_reason": "The answer covers all key points of the reference answer accurately and directly answers the user's question."
+  },
+  {
+   "id": "q056",
+   "lang": "fa",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 558b BGB"
+   ],
+   "answer": "شما تا پایان دومین ماه تقویمی پس از دریافت درخواست افزایش اجاره فرصت دارید تا به آن رضایت دهید [bgb_mieterhoehung, § 558b BGB]. اگر تا پایان این مدت به افزایش اجاره رضایت ندهید، موجر می‌تواند برای دریافت رضایت شما به دادگاه مراجعه کند [bgb_mieterhoehung, § 558b BGB]. برای تصمیم‌گیری یا بررسی بیشتر، توصیه می‌شود با یک انجمن حمایت از مستاجران (Mieterverein) یا یک مشاور مالیاتی (Steuerberater) مشورت کنید.",
+   "faithfulness_reason": "All legal statements regarding the deadline and potential lawsuit are directly supported by § 558b BGB.",
+   "relevance_reason": "The answer directly and accurately addresses the question by stating the response deadline and mentioning the consequence if consent is not given."
+  },
+  {
+   "id": "q057",
+   "lang": "fa",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 4,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 551 BGB"
+   ],
+   "answer": "طبق قانون، ودیعه (یا همان امنیت اجاره) نباید بیشتر از سه برابر اجاره ماهانه (بدون احتساب هزینه‌های جانبی یا پیش‌پرداخت برای هزینه‌های آب و برق و غیره) باشد [bgb_kaution, § 551 BGB].",
+   "faithfulness_reason": "The statement accurately reflects § 551 (1) BGB and is fully supported by the provided source.",
+   "relevance_reason": "The answer directly answers the main question about the maximum deposit amount, though it omits the secondary detail from the reference answer regarding the option to pay in three installments."
+  },
+  {
+   "id": "q058",
+   "lang": "fa",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 355 AO"
+   ],
+   "answer": "مهلت اعتراض (Einspruch) به برگهٔ مالیات (یا سایر اقدامات اداری مالیاتی) ظرف یک ماه پس از ابلاغ آن است [ao_einspruch, § 355 AO]. برای تصمیم‌گیری یا بررسی بیشتر، توصیه می‌شود با یک مشاور مالیاتی (Steuerberater) یا انجمن کمک به مؤدیان مالیاتی (Lohnsteuerhilfeverein) مشورت کنید.",
+   "faithfulness_reason": "The statement about the one-month deadline following notification is directly supported by § 355 AO.",
+   "relevance_reason": "The answer directly and accurately answers the question in accordance with the reference answer."
+  },
+  {
+   "id": "q059",
+   "lang": "fa",
+   "category": "tax",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 162 AO"
+   ],
+   "answer": "اگر مدارک و اطلاعاتی را که اداره مالیات درخواست کرده است نفرستید و به تکلیف همکاری خود عمل نکنید، اداره مالیات موظف است مبانی مالیاتی شما را تخمین بزند [ao_schaetzung, § 162 AO]. تخمین مالیat در مواردی انجام می‌شود که مؤدی اطلاعات کافی ارائه ندهد، از ارائه اطلاعات یا ادسوگند خودداری کند یا به تکلیف همکاری خود عمل نکند [ao_schaetzung, § 162 AO].",
+   "faithfulness_reason": "All statements accurately reflect the provided source excerpt from § 162 AO.",
+   "relevance_reason": "The answer directly and correctly addresses the question by stating that the tax office will estimate the tax base when cooperation duties are violated."
+  },
+  {
+   "id": "q060",
+   "lang": "fa",
+   "category": "rent",
+   "answerable_expected": true,
+   "answerable_predicted": true,
+   "hit_at_3": 1.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": 1.0,
+   "cited_sections": [
+    "§ 573 BGB"
+   ],
+   "answer": "خیر، صاحبخانه نمی‌تواند بدون دلیل قرارداد اجاره را فسخ کند. طبق قانون، صاحبخانه فقط زمانی می‌تواند قرارداد را فسخ کند که یک «منافع مشروع» (berechtigtes interesse) برای پایان دادن به رابطه اجاره داشته باشد [bgb_kuendigung, § 573 BGB]. به عنوان مثال، منافع مشروع زمانی وجود دارد که مستأجر به طور مقصرانه وظایف contractual خود را به میزان قابل توجهی نقض کرده باشد، صاحبخانه به فضاها برای خود، اعضای خانواده یا اعضای household خود نیاز داشته باشد، یا اینکه صاحبخانه به دلیل ادامه رابطه اجاره، از بهره‌برداری اقتصادی مناسب از ملک منع شود و متحمل ضررهای قابل توجهی گردد [bgb_kuendigung, § 573 BGB]. دلایل این منافع مشروع باید در نامه فسخ ذکر شود [bgb_kuendigung, § 573 BGB]. فسخ قرارداد به منظور افزایش اجاره‌بها مجاز نیست [bgb_kuendigung, § 573 BGB]. برای تصمیم‌گیری بیشتر، توصیه می‌شود با یک Mieterverein یا Steuerberater مشورت کنید.",
+   "faithfulness_reason": "All legal statements and examples are strictly supported by § 573 BGB from the provided sources.",
+   "relevance_reason": "The answer directly and comprehensively addresses the question, matching all key aspects of the reference answer."
+  },
+  {
+   "id": "q061",
+   "lang": "de",
+   "category": "unanswerable",
+   "answerable_expected": false,
+   "answerable_predicted": false,
+   "hit_at_3": 0.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": null,
+   "cited_sections": [],
+   "answer": "Dazu enthalten die Quellen keine Angaben.",
+   "faithfulness_reason": "The answer correctly states that the provided sources do not contain information to answer the question.",
+   "relevance_reason": "The answer accurately reflects the reference answer by identifying that the topic is not covered in the excerpts."
+  },
+  {
+   "id": "q062",
+   "lang": "en",
+   "category": "unanswerable",
+   "answerable_expected": false,
+   "answerable_predicted": false,
+   "hit_at_3": 0.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": null,
+   "cited_sections": [],
+   "answer": "The provided sources do not contain any information on how to apply for child benefit (Kindergeld).",
+   "faithfulness_reason": "The assistant correctly states that the provided sources do not contain information on applying for child benefit.",
+   "relevance_reason": "The answer fully matches the reference by appropriately stating that the requested information is not covered by the sources."
+  },
+  {
+   "id": "q063",
+   "lang": "de",
+   "category": "unanswerable",
+   "answerable_expected": false,
+   "answerable_predicted": false,
+   "hit_at_3": 0.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": null,
+   "cited_sections": [],
+   "answer": "Dazu enthalten die Quellen keine Angaben.",
+   "faithfulness_reason": "The assistant correctly states that the provided sources do not contain information regarding penalties for fare evasion.",
+   "relevance_reason": "The assistant matches the reference answer completely by stating that the question is not covered by the sources."
+  },
+  {
+   "id": "q064",
+   "lang": "fa",
+   "category": "unanswerable",
+   "answerable_expected": false,
+   "answerable_predicted": false,
+   "hit_at_3": 0.0,
+   "faithfulness": 5,
+   "relevance": 5,
+   "citation_precision": null,
+   "cited_sections": [],
+   "answer": "Dazu enthalten die Quellen keine Angaben.",
+   "faithfulness_reason": "The assistant correctly states that the provided sources do not contain information to answer the question.",
+   "relevance_reason": "The assistant correctly recognizes that the question is outside the scope of the provided sources, matching the reference answer."
+  }
+ ]
+}

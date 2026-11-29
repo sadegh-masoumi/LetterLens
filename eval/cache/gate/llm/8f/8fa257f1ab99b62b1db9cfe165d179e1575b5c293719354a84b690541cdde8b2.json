@@ -1,0 +1,11 @@
+{
+ "output": {
+  "faithfulness": 5,
+  "faithfulness_reason": "All legal statements directly reflect § 556 BGB and are correctly cited from the source excerpt.",
+  "relevance": 5,
+  "relevance_reason": "The answer covers all key points of the question and matches the reference answer completely."
+ },
+ "input_tokens": 2689,
+ "output_tokens": 268,
+ "latency_ms": 3937
+}

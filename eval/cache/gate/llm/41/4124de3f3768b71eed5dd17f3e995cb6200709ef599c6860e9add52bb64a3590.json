@@ -1,0 +1,13 @@
+{
+ "output": {
+  "answer": "Laut Ihrem Schreiben müssen Sie die Belege bis zum 15.12.2026 einreichen. Wenn Sie die geforderten Unterlagen nicht einreichen, verletzt dies Ihre Mitwirkungspflicht [2]. In diesem Fall kann das Finanzamt die Besteuerungsgrundlagen schätzen [2].",
+  "cited": [
+   2
+  ],
+  "answerable": true,
+  "confidence": "high"
+ },
+ "input_tokens": 2632,
+ "output_tokens": 102,
+ "latency_ms": 1162
+}

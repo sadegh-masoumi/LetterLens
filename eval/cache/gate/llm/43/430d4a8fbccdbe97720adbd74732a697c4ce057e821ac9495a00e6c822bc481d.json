@@ -1,0 +1,11 @@
+{
+ "output": {
+  "faithfulness": 5,
+  "faithfulness_reason": "All statements accurately reflect § 122 para. 2 AO from the provided excerpts without any unsupported claims.",
+  "relevance": 5,
+  "relevance_reason": "The answer fully addresses the question, covering both domestic and foreign postal delivery rules as well as the exception for delayed or missing receipt."
+ },
+ "input_tokens": 2484,
+ "output_tokens": 305,
+ "latency_ms": 4747
+}

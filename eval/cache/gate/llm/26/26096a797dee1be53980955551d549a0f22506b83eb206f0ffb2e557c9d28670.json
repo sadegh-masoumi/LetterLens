@@ -1,0 +1,11 @@
+{
+ "output": {
+  "answer": "Dazu enthalten die Quellen keine Angaben.",
+  "cited": [],
+  "answerable": false,
+  "confidence": "low"
+ },
+ "input_tokens": 2793,
+ "output_tokens": 39,
+ "latency_ms": 778
+}

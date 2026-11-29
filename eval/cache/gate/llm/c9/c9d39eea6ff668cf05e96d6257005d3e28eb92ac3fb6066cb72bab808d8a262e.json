@@ -1,0 +1,11 @@
+{
+ "output": {
+  "faithfulness": 5,
+  "faithfulness_reason": "All statements are fully supported by the provided excerpt of § 240 AO.",
+  "relevance": 5,
+  "relevance_reason": "The answer directly and accurately answers the question with all key details from the reference answer."
+ },
+ "input_tokens": 2994,
+ "output_tokens": 344,
+ "latency_ms": 5559
+}

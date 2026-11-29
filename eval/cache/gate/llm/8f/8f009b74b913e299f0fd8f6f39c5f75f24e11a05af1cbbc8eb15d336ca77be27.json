@@ -1,0 +1,12 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "Folgen, wenn der Steuerpflichtige angeforderte Unterlagen nicht vorlegt und seine Mitwirkungspflicht verletzt",
+   "Schätzung der Besteuerungsgrundlagen bei fehlenden Unterlagen"
+  ]
+ },
+ "input_tokens": 513,
+ "output_tokens": 64,
+ "latency_ms": 1834
+}

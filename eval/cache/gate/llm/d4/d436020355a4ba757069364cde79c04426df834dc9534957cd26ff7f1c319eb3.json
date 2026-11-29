@@ -1,0 +1,13 @@
+{
+ "output": {
+  "answer": "Nein, der Vermieter darf Ihnen nicht ohne Grund kündigen. Für eine ordentliche Kündigung muss der Vermieter ein berechtigtes Interesse an der Beendigung des Mietverhältnisses haben [1]. Die Gründe dafür müssen in dem Kündigungsschreiben angegeben werden [1]. Eine Kündigung zum Zwecke der Mieterhöhung ist zudem ausgeschlossen [1]. Für eine Entscheidung oder im Zweifelsfall empfehlen wir, einen Mieterverein oder einen Rechtsanwalt zu konsultieren.",
+  "cited": [
+   1
+  ],
+  "answerable": true,
+  "confidence": "high"
+ },
+ "input_tokens": 2043,
+ "output_tokens": 145,
+ "latency_ms": 1301
+}

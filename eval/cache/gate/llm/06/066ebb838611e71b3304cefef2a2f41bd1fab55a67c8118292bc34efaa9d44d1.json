@@ -1,0 +1,11 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "Säumniszuschlag bei verspäteter Zahlung von Steuern Höhe"
+  ]
+ },
+ "input_tokens": 515,
+ "output_tokens": 27,
+ "latency_ms": 899
+}

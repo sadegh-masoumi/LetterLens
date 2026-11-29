@@ -1,0 +1,12 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "Fristsetzung durch das Finanzamt zur Einreichung von Belegen und Fristverlängerung",
+   "Folgen bei Nichtvorlage von Belegen und Verletzung der Mitwirkungspflicht im Besteuerungsverfahren"
+  ]
+ },
+ "input_tokens": 629,
+ "output_tokens": 71,
+ "latency_ms": 813
+}

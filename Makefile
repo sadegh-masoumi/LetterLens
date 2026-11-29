@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction fetch ingest check-reference clean
+.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction fetch ingest check-reference eval-grid eval-answers eval-gate eval-gate-record clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -56,6 +56,18 @@ ingest: ## Chunk + embed the public corpus into INDEX (incremental), e.g. make i
 
 check-reference: ## Phase 2 acceptance: reference question x 3 languages x 4 runs (real LLM calls)
 	uv run python scripts/check_reference.py
+
+eval-grid: ## Retrieval grid (chunker x size x reranker x embedder) -> eval/results/retrieval_grid.md
+	uv run python scripts/run_eval.py retrieval --grid
+
+eval-answers: ## Answer quality with LLM judge on the default config -> eval/results/answers.md
+	uv run python scripts/run_eval.py answers
+
+eval-gate: ## CI eval gate: replay the recorded 10-question subset, check eval/thresholds.yaml
+	uv run python scripts/run_eval.py gate --mode replay
+
+eval-gate-record: ## Re-record the gate cache with real models (then commit eval/cache/gate/)
+	uv run python scripts/run_eval.py gate --mode record
 
 clean: ## Remove caches
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov

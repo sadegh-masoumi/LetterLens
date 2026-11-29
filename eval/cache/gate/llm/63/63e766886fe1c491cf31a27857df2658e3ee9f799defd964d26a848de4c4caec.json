@@ -1,0 +1,11 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "Höhe der Mietkaution, Höchstgrenze, Mietsicherheit in Geld"
+  ]
+ },
+ "input_tokens": 507,
+ "output_tokens": 41,
+ "latency_ms": 789
+}

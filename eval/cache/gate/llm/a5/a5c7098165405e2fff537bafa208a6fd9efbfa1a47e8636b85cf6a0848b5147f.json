@@ -1,0 +1,13 @@
+{
+ "output": {
+  "answer": "Wird eine Steuer nicht bis zum Ablauf des Fälligkeitstages gezahlt, beträgt der Säumniszuschlag für jeden angefangenen Monat der Säumnis 1 Prozent des abgerundeten rückständigen Steuerbetrags [1]. Dabei ist der Betrag auf den nächsten durch 50 Euro teilbaren Betrag abzurunden [1]. Bei einer Säumnis von bis zu drei Tagen wird ein Säumniszuschlag nicht erhoben [1].",
+  "cited": [
+   1
+  ],
+  "answerable": true,
+  "confidence": "high"
+ },
+ "input_tokens": 2958,
+ "output_tokens": 134,
+ "latency_ms": 1416
+}

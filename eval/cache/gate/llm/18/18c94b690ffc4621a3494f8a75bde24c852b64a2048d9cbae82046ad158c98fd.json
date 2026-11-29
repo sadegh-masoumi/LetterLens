@@ -1,0 +1,11 @@
+{
+ "output": {
+  "faithfulness": 5,
+  "faithfulness_reason": "All statements are fully supported by the provided letter facts and legal excerpts.",
+  "relevance": 5,
+  "relevance_reason": "The answer accurately addresses both parts of the question, matching all key details of the reference answer."
+ },
+ "input_tokens": 2634,
+ "output_tokens": 316,
+ "latency_ms": 6976
+}

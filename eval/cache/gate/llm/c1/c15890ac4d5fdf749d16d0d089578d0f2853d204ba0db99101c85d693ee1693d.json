@@ -1,0 +1,11 @@
+{
+ "output": {
+  "faithfulness": 5,
+  "faithfulness_reason": "The assistant correctly states that the provided sources do not contain information regarding the amount of the Rundfunkbeitrag.",
+  "relevance": 5,
+  "relevance_reason": "The answer accurately reflects the reference answer by stating that the topic is not covered in the sources."
+ },
+ "input_tokens": 2684,
+ "output_tokens": 173,
+ "latency_ms": 3143
+}

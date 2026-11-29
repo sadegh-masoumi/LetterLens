@@ -1,0 +1,11 @@
+{
+ "output": {
+  "faithfulness": 5,
+  "faithfulness_reason": "All statements made in the answer are fully supported by § 573 BGB from the provided sources.",
+  "relevance": 4,
+  "relevance_reason": "The answer accurately addresses the question and includes key points from the reference answer, but omits the concrete statutory examples of legitimate interest such as personal need or breach of duty."
+ },
+ "input_tokens": 2121,
+ "output_tokens": 712,
+ "latency_ms": 8915
+}

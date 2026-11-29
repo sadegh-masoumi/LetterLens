@@ -1,0 +1,13 @@
+{
+ "output": {
+  "answer": "Ein schriftlicher Verwaltungsakt (wie ein Steuerbescheid), der durch die Post übermittelt wird, gilt bei einer Übermittlung im Inland am vierten Tage nach der Aufgabe zur Post als bekannt gegeben [1]. Bei einer Übermittlung im Ausland gilt er einen Monat nach der Aufgabe zur Post als bekannt gegeben [1]. Dies gilt jedoch nicht, wenn der Bescheid nicht oder zu einem späteren Zeitpunkt zugegangen ist [1]. Im Zweifel muss die Behörde den Zugang des Verwaltungsakts und den Zeitpunkt des Zugangs nachweisen [1].",
+  "cited": [
+   1
+  ],
+  "answerable": true,
+  "confidence": "high"
+ },
+ "input_tokens": 2429,
+ "output_tokens": 149,
+ "latency_ms": 992
+}

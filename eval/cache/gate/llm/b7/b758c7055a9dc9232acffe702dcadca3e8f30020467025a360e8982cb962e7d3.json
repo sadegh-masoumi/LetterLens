@@ -1,0 +1,11 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "Bekanntgabe eines Verwaltungsaktes durch die Post, Bekanntgabetag, steuerliche Bekanntgabefiktion"
+  ]
+ },
+ "input_tokens": 513,
+ "output_tokens": 50,
+ "latency_ms": 598
+}

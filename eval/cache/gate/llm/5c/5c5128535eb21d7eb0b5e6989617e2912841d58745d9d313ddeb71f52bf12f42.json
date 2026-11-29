@@ -1,0 +1,11 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "Einspruch gegen den Steuerbescheid, Einspruchsfrist"
+  ]
+ },
+ "input_tokens": 513,
+ "output_tokens": 36,
+ "latency_ms": 607
+}

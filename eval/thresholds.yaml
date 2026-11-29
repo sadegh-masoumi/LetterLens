@@ -1,0 +1,12 @@
+# CI eval gate (scripts/run_eval.py gate). The job fails if a metric on the
+# 10-question CI subset drops below its threshold.
+#
+# The gate replays recorded model outputs (eval/cache/gate/), so it is free
+# and deterministic. Any change to prompts, chunking, the corpus or the
+# models changes the inputs -> cache miss -> the job fails and asks you to
+# re-record with `make eval-gate-record` and commit the new cache. That makes
+# every quality-relevant change visible in review together with its numbers.
+
+chunker: section_1600      # index configuration under test (local bge-m3 + reranker)
+hit_at_3: 0.85             # share of answerable questions with a correct § in the top 3
+faithfulness_mean: 4.0     # LLM-judge mean on the 1-5 rubric (prompts/judge_answer.v1.md)

@@ -1,0 +1,12 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "Zustimmung des Mieters zur Mieterhöhung nach § 558b BGB Frist",
+   "Form und Frist für die Zustimmung des Mieters zur Mieterhöhung"
+  ]
+ },
+ "input_tokens": 600,
+ "output_tokens": 65,
+ "latency_ms": 658
+}

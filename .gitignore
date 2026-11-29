@@ -17,7 +17,11 @@ build/
 !.env.example
 
 # Data that must never be committed
-data/raw/
+# Downloaded sources. Exception: the statute XML snapshots (amtliche Werke,
+# confirmed) are committed so the CI eval gate replays against the exact corpus
+# its cache was recorded on.
+data/raw/*
+!data/raw/*.zip
 outbox/
 notes/
 .cache/

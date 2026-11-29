@@ -1,0 +1,7 @@
+{
+ "llm_model_dev": "gemini-3.5-flash-lite",
+ "llm_model_eval": "gemini-3.8-flash",
+ "embed_model_local": "BAAI/bge-m3",
+ "rerank_model": "BAAI/bge-reranker-v2-m3",
+ "chunker": "section_1600"
+}

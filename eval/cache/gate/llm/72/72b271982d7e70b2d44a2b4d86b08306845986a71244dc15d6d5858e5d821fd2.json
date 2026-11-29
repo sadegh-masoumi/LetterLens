@@ -1,0 +1,11 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "Höhe des Rundfunkbeitrags monatlich"
+  ]
+ },
+ "input_tokens": 507,
+ "output_tokens": 34,
+ "latency_ms": 628
+}

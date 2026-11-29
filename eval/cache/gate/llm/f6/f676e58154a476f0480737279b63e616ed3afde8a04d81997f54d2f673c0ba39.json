@@ -1,0 +1,12 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "ordentliche Kündigung des Mietverhältnisses durch den Vermieter, berechtigtes Interesse, Gründe",
+   "Kündigungsbeschränkungen im Wohnraummietrecht"
+  ]
+ },
+ "input_tokens": 509,
+ "output_tokens": 49,
+ "latency_ms": 1026
+}

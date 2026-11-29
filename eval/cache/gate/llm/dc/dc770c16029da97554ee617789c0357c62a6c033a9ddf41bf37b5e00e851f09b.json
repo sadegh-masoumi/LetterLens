@@ -1,0 +1,13 @@
+{
+ "output": {
+  "answer": "Der Einspruch gegen den Steuerbescheid ist innerhalb eines Monats nach Bekanntgabe des Verwaltungsakts einzulegen [1].",
+  "cited": [
+   1
+  ],
+  "answerable": true,
+  "confidence": "high"
+ },
+ "input_tokens": 2437,
+ "output_tokens": 65,
+ "latency_ms": 1017
+}

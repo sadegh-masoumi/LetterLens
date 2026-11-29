@@ -1,0 +1,13 @@
+{
+ "output": {
+  "answer": "Laut Ihrem Schreiben müssen Sie der Mieterhöhung bis zum Ablauf des 31.01.2027 zustimmen. Soweit Sie der Mieterhöhung nicht bis zum Ablauf des zweiten Kalendermonats nach dem Zugang des Verlangens zustimmen, kann der Vermieter auf Erteilung der Zustimmung klagen [1]. Für eine individuelle Prüfung oder Entscheidung empfiehlt sich die Beratung durch einen Mieterverein.",
+  "cited": [
+   1
+  ],
+  "answerable": true,
+  "confidence": "high"
+ },
+ "input_tokens": 2599,
+ "output_tokens": 127,
+ "latency_ms": 983
+}

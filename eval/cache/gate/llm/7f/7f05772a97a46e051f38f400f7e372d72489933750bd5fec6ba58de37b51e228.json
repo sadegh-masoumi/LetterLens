@@ -1,0 +1,11 @@
+{
+ "output": {
+  "language": "de",
+  "queries": [
+   "Frist für die Abrechnung der Betriebskosten, Abrechnungsfrist Vermieter"
+  ]
+ },
+ "input_tokens": 512,
+ "output_tokens": 42,
+ "latency_ms": 2550
+}

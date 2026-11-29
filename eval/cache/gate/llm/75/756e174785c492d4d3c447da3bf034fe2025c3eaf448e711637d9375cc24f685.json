@@ -1,0 +1,11 @@
+{
+ "output": {
+  "faithfulness": 5,
+  "faithfulness_reason": "The legal statement is fully supported by § 551 BGB from the provided excerpts.",
+  "relevance": 5,
+  "relevance_reason": "The answer accurately and completely answers the question, matching all key points of the reference answer."
+ },
+ "input_tokens": 2128,
+ "output_tokens": 257,
+ "latency_ms": 7123
+}

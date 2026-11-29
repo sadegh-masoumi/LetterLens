@@ -1,0 +1,11 @@
+{
+ "output": {
+  "faithfulness": 5,
+  "faithfulness_reason": "The statement directly and accurately reflects § 355 (1) AO from the provided sources.",
+  "relevance": 5,
+  "relevance_reason": "The answer fully addresses the question with the exact timeframe specified in the reference answer."
+ },
+ "input_tokens": 2364,
+ "output_tokens": 223,
+ "latency_ms": 3504
+}

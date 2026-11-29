@@ -1,0 +1,13 @@
+{
+ "output": {
+  "answer": "Die Mietkaution darf höchstens das Dreifache der monatlichen Miete betragen (wobei Betriebskosten als Pauschale oder Vorauszahlung nicht eingerechnet werden) [1]. Für eine Entscheidung wird empfohlen, einen Mieterverein zu fragen.",
+  "cited": [
+   1
+  ],
+  "answerable": true,
+  "confidence": "high"
+ },
+ "input_tokens": 2167,
+ "output_tokens": 94,
+ "latency_ms": 823
+}

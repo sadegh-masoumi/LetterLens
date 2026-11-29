@@ -1,0 +1,15 @@
+{
+ "output": {
+  "answer": "Wenn Sie angeforderte Unterlagen nicht einreichen, verletzt dies Ihre Mitwirkungspflichten [1]. Das Finanzamt kann die Besteuerungsgrundlagen daraufhin schätzen, wenn es diese nicht ermitteln oder berechnen kann oder wenn Sie keine ausreichenden Aufklärungen geben können [1]. Bei bestimmten fehlenden Aufzeichnungen über Geschäftsvorfälle kann zudem vermutet werden, dass die steuerpflichtigen Einkünfte höher sind, und ein möglicher Schätzungsrahmen kann zu Ihren Lasten ausgeschöpft werden [2]. Außerdem kann in solchen Fällen für Geschäftsvorfälle ein gesetzlicher Zuschlag festgesetzt werden [3].",
+  "cited": [
+   1,
+   2,
+   3
+  ],
+  "answerable": true,
+  "confidence": "high"
+ },
+ "input_tokens": 2481,
+ "output_tokens": 178,
+ "latency_ms": 4791
+}

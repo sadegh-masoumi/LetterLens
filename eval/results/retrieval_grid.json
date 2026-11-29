@@ -1,0 +1,462 @@
+{
+ "rows": [
+  {
+   "config": {
+    "chunker": "fixed_1600_200",
+    "embedder": "gemini",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.8666666666666667,
+    "hit_at_3": 0.9833333333333333,
+    "hit_at_5": 1.0,
+    "mrr": 0.9227777777777778
+   },
+   "misses": []
+  },
+  {
+   "config": {
+    "chunker": "section_800",
+    "embedder": "local",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9333333333333333,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.95
+   },
+   "misses": [
+    "q014",
+    "q025"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "section_800",
+    "embedder": "gemini",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9333333333333333,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.95
+   },
+   "misses": [
+    "q014",
+    "q025"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "section_1600",
+    "embedder": "local",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9333333333333333,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.9472222222222222
+   },
+   "misses": [
+    "q014",
+    "q025"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "section_1600",
+    "embedder": "gemini",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9333333333333333,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.9472222222222222
+   },
+   "misses": [
+    "q014",
+    "q025"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "fixed_1600_200",
+    "embedder": "local",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9166666666666666,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.9361111111111111
+   },
+   "misses": [
+    "q014",
+    "q025"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "fixed_1600_200",
+    "embedder": "gemini",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9166666666666666,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.9361111111111111
+   },
+   "misses": [
+    "q014",
+    "q025"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "recursive_800_100",
+    "embedder": "gemini",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.9361111111111111
+   },
+   "misses": [
+    "q014"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "recursive_800_100",
+    "embedder": "local",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.9333333333333333
+   },
+   "misses": [
+    "q014"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "recursive_1600_200",
+    "embedder": "local",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9833333333333333,
+    "mrr": 0.9319444444444445
+   },
+   "misses": [
+    "q014"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "recursive_1600_200",
+    "embedder": "gemini",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 0.9833333333333333,
+    "mrr": 0.9319444444444445
+   },
+   "misses": [
+    "q014"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "recursive_800_100",
+    "embedder": "gemini",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.8833333333333333,
+    "hit_at_3": 0.9666666666666667,
+    "hit_at_5": 1.0,
+    "mrr": 0.9297222222222222
+   },
+   "misses": []
+  },
+  {
+   "config": {
+    "chunker": "fixed_800_100",
+    "embedder": "gemini",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9,
+    "hit_at_3": 0.95,
+    "hit_at_5": 0.95,
+    "mrr": 0.925
+   },
+   "misses": [
+    "q014"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "fixed_800_100",
+    "embedder": "local",
+    "rerank": true,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.9,
+    "hit_at_3": 0.95,
+    "hit_at_5": 0.95,
+    "mrr": 0.9222222222222223
+   },
+   "misses": [
+    "q014",
+    "q025"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "section_800",
+    "embedder": "gemini",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.8833333333333333,
+    "hit_at_3": 0.95,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.92
+   },
+   "misses": []
+  },
+  {
+   "config": {
+    "chunker": "fixed_800_100",
+    "embedder": "gemini",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.85,
+    "hit_at_3": 0.95,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.8986111111111111
+   },
+   "misses": [
+    "q001"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "recursive_1600_200",
+    "embedder": "gemini",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.8666666666666667,
+    "hit_at_3": 0.9333333333333333,
+    "hit_at_5": 0.95,
+    "mrr": 0.9041666666666667
+   },
+   "misses": [
+    "q001",
+    "q010",
+    "q025"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "fixed_800_100",
+    "embedder": "local",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.7833333333333333,
+    "hit_at_3": 0.9333333333333333,
+    "hit_at_5": 0.95,
+    "mrr": 0.8625
+   },
+   "misses": [
+    "q001"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "fixed_1600_200",
+    "embedder": "local",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.7166666666666667,
+    "hit_at_3": 0.9333333333333333,
+    "hit_at_5": 1.0,
+    "mrr": 0.8288888888888889
+   },
+   "misses": []
+  },
+  {
+   "config": {
+    "chunker": "recursive_800_100",
+    "embedder": "local",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.8166666666666667,
+    "hit_at_3": 0.9166666666666666,
+    "hit_at_5": 0.9333333333333333,
+    "mrr": 0.8727777777777778
+   },
+   "misses": [
+    "q001"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "section_1600",
+    "embedder": "gemini",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.8,
+    "hit_at_3": 0.9166666666666666,
+    "hit_at_5": 0.9666666666666667,
+    "mrr": 0.8644444444444445
+   },
+   "misses": [
+    "q001"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "section_800",
+    "embedder": "local",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.7666666666666667,
+    "hit_at_3": 0.9,
+    "hit_at_5": 0.9166666666666666,
+    "mrr": 0.8430555555555556
+   },
+   "misses": [
+    "q001"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "recursive_1600_200",
+    "embedder": "local",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.7333333333333333,
+    "hit_at_3": 0.9,
+    "hit_at_5": 0.95,
+    "mrr": 0.8163888888888889
+   },
+   "misses": [
+    "q001",
+    "q025"
+   ]
+  },
+  {
+   "config": {
+    "chunker": "section_1600",
+    "embedder": "local",
+    "rerank": false,
+    "rewrite": true
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.7166666666666667,
+    "hit_at_3": 0.8833333333333333,
+    "hit_at_5": 0.95,
+    "mrr": 0.7994444444444444
+   },
+   "misses": [
+    "q001",
+    "q010",
+    "q052"
+   ]
+  }
+ ],
+ "ablation": [
+  {
+   "config": {
+    "chunker": "fixed_1600_200",
+    "embedder": "gemini",
+    "rerank": false,
+    "rewrite": false
+   },
+   "scores": {
+    "n": 60,
+    "hit_at_1": 0.7166666666666667,
+    "hit_at_3": 0.85,
+    "hit_at_5": 0.95,
+    "mrr": 0.8055555555555556
+   },
+   "misses": [
+    "q001",
+    "q016"
+   ]
+  }
+ ],
+ "provisional": true
+}

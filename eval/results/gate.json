@@ -1,0 +1,40 @@
+{
+ "summary": {
+  "n": 10,
+  "faithfulness_mean": 5,
+  "relevance_mean": 4.8,
+  "hit_at_3": 1.0,
+  "citation_precision_mean": 1.0,
+  "answered_without_citation": 0,
+  "refusal_accuracy": 1.0,
+  "false_refusals": 0,
+  "by_lang": {
+   "de": {
+    "n": 10,
+    "faithfulness": 5,
+    "relevance": 4.8
+   },
+   "en": {
+    "n": 0,
+    "faithfulness": null,
+    "relevance": null
+   },
+   "fa": {
+    "n": 0,
+    "faithfulness": null,
+    "relevance": null
+   }
+  }
+ },
+ "checks": {
+  "hit_at_3": [
+   1.0,
+   0.85
+  ],
+  "faithfulness_mean": [
+   5,
+   4.0
+  ]
+ },
+ "failed": []
+}
