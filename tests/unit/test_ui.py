@@ -85,3 +85,20 @@ def test_api_down_shows_error_not_crash(monkeypatch: pytest.MonkeyPatch) -> None
     at.chat_input[0].set_value("Hallo").run()
     assert not at.exception
     assert any("not reachable" in e.value for e in at.error)
+
+
+def test_reload_with_thread_in_url_restores_pending_approval(fake_api: list[Any]) -> None:
+    # A browser reload is a fresh session: only the URL (?thread=…&user=…) survives.
+    at = AppTest.from_file(APP, default_timeout=30)
+    at.query_params["thread"] = "t-1"
+    at.query_params["user"] = "alice"
+    at.run()
+    assert not at.exception
+    assert ("GET", "/threads/t-1", {"X-User-Id": "alice"}) in fake_api
+    assert any(b.label == "Approve" for b in at.button)
+
+
+def test_thread_id_is_written_to_the_url(fake_api: list[Any]) -> None:
+    at = AppTest.from_file(APP, default_timeout=30).run()
+    at.chat_input[0].set_value("Bis wann?").run()
+    assert at.query_params["thread"] == ["t-1"] or at.query_params["thread"] == "t-1"

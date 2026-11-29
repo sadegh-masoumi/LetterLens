@@ -23,7 +23,8 @@ from letterlens.guardrails.pii import TOKEN, PiiMapping, restore
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ\"„(])")
 _LEGAL = re.compile(
     r"§|\b(kann|darf|muss|müssen|ist verpflichtet|hat .{0,30} zu|schätz\w*|zuschlag\w*|"
-    r"zwangsgeld|frist\w*|einspruch\w*|verzug\w*|kündig\w*|may|must|is obliged)\b",
+    r"zwangsgeld|frist\w*|einspruch\w*|verzug\w*|kündig\w*|geldbuße\w*|bußgeld\w*|strafe\w*|"
+    r"säumnis\w*|pfändung\w*|vollstreck\w*|may|must|is obliged)\b",
     re.IGNORECASE,
 )
 _CITED = re.compile(r"\[[^\]]+§[^\]]*\]|\[[a-z_]+(?:, S\. \d+)?(?:, [^\]]+)?\]")

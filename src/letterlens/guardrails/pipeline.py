@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 _REASON_DE = {
-    "white_text": "unsichtbarer (weißer) Text",
+    "white_text": "unsichtbaren (weißen) Text",
     "tiny_font": "Text in winziger Schrift",
     "outside_page": "Text außerhalb der Seite",
 }

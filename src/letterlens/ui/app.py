@@ -20,7 +20,9 @@ TIMEOUT = httpx.Timeout(180.0)
 st.set_page_config(page_title="LetterLens", page_icon="✉️", layout="wide")
 ss = st.session_state
 ss.setdefault("messages", [])  # [{"role", "content", "citations", "sources"}]
-ss.setdefault("thread_id", None)
+# The thread id and user also live in the URL (?thread=…&user=…): a browser reload
+# starts a new Streamlit session, and the pending approval must survive it.
+ss.setdefault("thread_id", st.query_params.get("thread"))
 ss.setdefault("letter", None)
 ss.setdefault("letter_id", None)
 ss.setdefault("pending", None)
@@ -45,6 +47,7 @@ def api(method: str, path: str, **kwargs: Any) -> dict[str, Any] | None:
 
 def remember(resp: dict[str, Any]) -> None:
     ss.thread_id = resp["thread_id"]
+    st.query_params["thread"] = resp["thread_id"]
     if resp.get("letter"):
         ss.letter = resp["letter"]
     ss.messages.append(
@@ -63,12 +66,16 @@ def new_conversation() -> None:
     for key in ("thread_id", "letter", "letter_id", "pending", "letter_notices"):
         ss[key] = None
     ss.messages = []
+    st.query_params.pop("thread", None)
 
 
 # --- Sidebar ---------------------------------------------------------------
 with st.sidebar:
     st.title("✉️ LetterLens")
-    ss.user_id = st.text_input("Demo user (X-User-Id)", value=ss.get("user_id", "alice"))
+    ss.user_id = st.text_input(
+        "Demo user (X-User-Id)", value=ss.get("user_id") or st.query_params.get("user", "alice")
+    )
+    st.query_params["user"] = ss.user_id
     st.caption("Each user only sees their own letters and conversations.")
     st.button("New conversation", on_click=new_conversation, use_container_width=True)
     st.divider()
