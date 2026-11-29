@@ -81,6 +81,19 @@ class Settings(BaseSettings):
     daily_token_budget: int = Field(default=2_000_000, gt=0)
     offline_mode: bool = False
 
+    # --- Agent / MCP (Phase 4) ----------------------------------------------
+    # Empty = the agent talks to an in-process MCP server (same protocol, shared
+    # models). Set e.g. http://localhost:8001/mcp to use a separately running server.
+    mcp_url: str | None = None
+    mcp_host: str = "127.0.0.1"
+    mcp_port: int = 8001
+    # Identity for the stdio transport (MCP Inspector / Claude Desktop): no headers there.
+    mcp_stdio_user: str | None = None
+    # Public holidays for deadline computation (Bundesland code, e.g. RP, BY, NW).
+    holiday_state: str = "RP"
+    outbox_dir: Path = Path("outbox")
+    reminder_days_before: int = Field(default=5, ge=0)
+
     # --- Upload limits -------------------------------------------------------
     max_upload_mb: int = Field(default=10, ge=1)
     max_pdf_pages: int = Field(default=20, ge=1)

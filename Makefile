@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction fetch ingest check-reference eval-grid eval-answers eval-gate eval-gate-record clean
+.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction fetch ingest check-reference eval-grid eval-answers eval-gate eval-gate-record mcp mcp-stdio clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -68,6 +68,12 @@ eval-gate: ## CI eval gate: replay the recorded 10-question subset, check eval/t
 
 eval-gate-record: ## Re-record the gate cache with real models (then commit eval/cache/gate/)
 	uv run python scripts/run_eval.py gate --mode record
+
+mcp: ## MCP knowledge server over streamable HTTP on :8001/mcp (identity: X-User-Id header)
+	uv run python -m letterlens.mcp_server --transport http
+
+mcp-stdio: ## MCP knowledge server over stdio (identity: MCP_STDIO_USER), e.g. for MCP Inspector
+	uv run python -m letterlens.mcp_server --transport stdio
 
 clean: ## Remove caches
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov
