@@ -47,3 +47,16 @@ jobs:
         run: uv run pytest -m "not llm"
       - name: Eval gate (replay, 10 questions, no models / network / API key)
         run: uv run python scripts/run_eval.py gate --mode replay
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate compose file
+        run: docker compose config --quiet
+      - name: Build image (CPU-only torch on Linux)
+        run: docker build -t letterlens:ci .
+      - name: Smoke test (the app imports inside the image)
+        run: >-
+          docker run --rm --entrypoint python letterlens:ci -c
+          "import letterlens.api.main, letterlens.mcp_server.server; print('ok')"

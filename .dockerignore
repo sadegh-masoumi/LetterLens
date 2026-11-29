@@ -1,0 +1,21 @@
+# Keep the build context small and free of secrets and personal data.
+.git
+.venv
+.cache
+.env
+.env.*
+!.env.example
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+notes
+outbox
+docs
+tests
+eval/cache
+eval/results
+data/raw/*
+!data/raw/*.zip
+*.pdf
+!data/synthetic/letters/*.pdf

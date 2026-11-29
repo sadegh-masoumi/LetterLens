@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction fetch ingest check-reference eval-grid eval-answers eval-gate eval-gate-record mcp mcp-stdio redteam eval-extraction-guarded clean
+.PHONY: help setup up down docker-up docker-ingest docker-logs migrate test test-llm lint fmt typecheck run ui letters eval-extraction fetch ingest check-reference eval-grid eval-answers eval-gate eval-gate-record mcp mcp-stdio redteam eval-extraction-guarded clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -8,11 +8,20 @@ setup: ## Install dependencies and create .env from .env.example
 	uv sync --group nlp-lg   # incl. the large German spaCy model for PII detection
 	@test -f .env || (cp .env.example .env && echo "created .env from .env.example")
 
-up: ## Start Postgres (+pgvector) and wait until healthy
-	docker compose up -d --wait
+up: ## Start Postgres (+pgvector) only, for local development
+	docker compose up -d --wait postgres
 
 down: ## Stop containers (data volume is kept)
 	docker compose down
+
+docker-up: ## Full stack in Docker: build, start postgres + api + ui, wait until healthy
+	docker compose up -d --build --wait
+
+docker-ingest: ## Build the knowledge base inside Docker (downloads bge-m3 on first run)
+	docker compose run --rm ingest
+
+docker-logs: ## Follow api + ui logs
+	docker compose logs -f api ui
 
 migrate: ## Apply SQL migrations from migrations/
 	uv run python -m letterlens.db.migrate

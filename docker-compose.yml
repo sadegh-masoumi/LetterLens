@@ -1,5 +1,45 @@
-# Phase 0: Postgres + pgvector only. api/ui services and the "langfuse" profile
-# are added in later phases (see PROJECT_SPEC.md, Phase 3 and 6).
+# LetterLens stack: postgres + api + ui.
+#
+#   docker compose up -d --build --wait   # or: make docker-up
+#   docker compose run --rm ingest        # build the knowledge base once (make docker-ingest)
+#
+# Ollama is NOT containerised: it runs natively on the Mac (Metal GPU) and the
+# containers reach it via host.docker.internal. For local development without
+# containers, `make up` starts only postgres.
+#
+# Needs ~8 GB of Docker memory for the local embedding + reranker models
+# (Docker Desktop -> Settings -> Resources). Models are downloaded on first use
+# into the `hf-cache` volume (~4.5 GB).
+
+x-app: &app
+  build:
+    context: .
+    args:
+      WITH_NLP_LG: ${WITH_NLP_LG:-false}
+  image: letterlens:local
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-env
+    # Container-specific values override .env (which is written for running on the host).
+    DATABASE_URL: postgresql://letterlens:letterlens@postgres:5432/letterlens
+    OLLAMA_HOST: ${DOCKER_OLLAMA_HOST:-http://host.docker.internal:11434}
+    TORCH_DEVICE: cpu # no Metal (mps) inside a Linux container
+    # The reranker dominates CPU latency. 15 candidates give the same golden-set
+    # retrieval quality as the native default of 30 (hit@1 0.93, hit@3 0.97, MRR 0.95).
+    RERANK_CANDIDATES: ${DOCKER_RERANK_CANDIDATES:-15}
+    PII_SPACY_MODEL: ${DOCKER_PII_SPACY_MODEL:-de_core_news_sm}
+    OUTBOX_DIR: /app/outbox
+    LLM_CACHE_DIR: /app/.cache/llm
+  volumes:
+    - hf-cache:/home/app/.cache/huggingface
+    - ./outbox:/app/outbox # reminders (.ics) and reply drafts appear on the host
+  extra_hosts:
+    - host.docker.internal:host-gateway # Linux; Docker Desktop provides it anyway
+  depends_on:
+    postgres:
+      condition: service_healthy
+
 services:
   postgres:
     image: pgvector/pgvector:0.8.7-pg17
@@ -17,5 +57,41 @@ services:
       timeout: 3s
       retries: 30
 
+  api:
+    <<: *app
+    command: ["api"]
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  ui:
+    <<: *app
+    command: ["ui"]
+    environment:
+      <<: *app-env
+      API_BASE_URL: http://api:8000
+    ports:
+      - "${UI_PORT:-8501}:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # One-off job, not started by `up`: docker compose run --rm ingest
+  ingest:
+    <<: *app
+    command: ["ingest"]
+    profiles: ["jobs"]
+
 volumes:
   pgdata:
+  hf-cache:
