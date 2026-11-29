@@ -53,13 +53,14 @@ def remember(resp: dict[str, Any]) -> None:
             "content": resp["answer"],
             "citations": resp.get("citations", []),
             "sources": resp.get("sources", []),
+            "notices": resp.get("security_notices", []),
         }
     )
     ss.pending = resp.get("pending_action") if resp["status"] == "awaiting_approval" else None
 
 
 def new_conversation() -> None:
-    for key in ("thread_id", "letter", "letter_id", "pending"):
+    for key in ("thread_id", "letter", "letter_id", "pending", "letter_notices"):
         ss[key] = None
     ss.messages = []
 
@@ -83,14 +84,20 @@ with st.sidebar:
         if res:
             new_conversation()
             ss.letter, ss.letter_id = res["brief"], res["letter_id"]
+            ss.letter_notices = res.get("security_notices", [])
     if ss.letter:
         b = ss.letter
         st.markdown(f"**{b['absender']}** · {b['datum']}")
         st.markdown(f"Frist: **{b.get('frist') or '–'}** · Betrag: {b.get('betrag') or '–'}")
         st.caption(b["aktion"])
+        for notice in ss.get("letter_notices") or []:
+            st.warning(f"🛡️ {notice}")
     st.divider()
     st.warning(DISCLAIMER)
-    st.caption("Synthetic demo data only: do not upload real letters (PII masking: Phase 5).")
+    st.caption(
+        "Prefer synthetic letters. Personal data is masked before any LLM call and restored "
+        "only for you, but masking reduces risk; it is not a guarantee."
+    )
 
 # Restore a pending approval after a page reload or API restart (state is in Postgres).
 if ss.thread_id and ss.pending is None and not ss.messages:
@@ -103,6 +110,8 @@ st.header("Fragen zu Ihrem Schreiben · Questions about your letter")
 for m in ss.messages:
     with st.chat_message(m["role"]):
         st.markdown(m["content"])
+        for notice in m.get("notices") or []:
+            st.caption(f"🛡️ {notice}")
         if m.get("citations"):
             with st.expander(
                 f"Sources ({len(m['citations'])} cited, {len(m['sources'])} retrieved)"

@@ -22,6 +22,8 @@ from letterlens.llm.client import LLMClient
 from letterlens.llm.usage import PostgresUsageStore
 from letterlens.retrieval.reranker import CrossEncoderReranker
 from letterlens.retrieval.retriever import HybridRetriever, RetrieverConfig
+from letterlens.security.audit import AuditLog, PostgresAuditLog
+from letterlens.security.vault import PiiVault, PostgresPiiVault
 
 _USER_ID = re.compile(r"^[a-z0-9][a-z0-9_-]{0,63}$")
 
@@ -61,6 +63,17 @@ def get_letter_store(request: Request) -> LetterStore:
     return _cached(
         request, "letter_store", lambda: PostgresLetterStore(get_settings().database_url)
     )
+
+
+def get_pii_vault(request: Request) -> PiiVault:
+    s = get_settings()
+    return _cached(
+        request, "pii_vault", lambda: PostgresPiiVault(s.database_url, s.pii_spacy_model)
+    )
+
+
+def get_audit_log(request: Request) -> AuditLog:
+    return _cached(request, "audit_log", lambda: PostgresAuditLog(get_settings().database_url))
 
 
 def get_chunk_store(request: Request) -> ChunkStore:

@@ -105,3 +105,24 @@ def test_llm_never_gets_side_effect_tools(tmp_path: Path) -> None:
     graph = build_graph(make_deps(tmp_path, llm), InMemorySaver())
     run(graph.ainvoke(turn_input("alice", "Frage"), cfg()))
     assert set(llm.tool_names_seen) == {"search_knowledge", "compute_deadline_tool"}
+
+
+def test_tool_error_goes_back_to_the_model_instead_of_crashing(tmp_path: Path) -> None:
+    """Regression (red-team run): the LLM called compute_deadline with a negative amount."""
+    from pydantic_ai import ModelResponse, ToolCallPart
+
+    class NegativeThenFine(ScriptedAgentLLM):
+        def __call__(self, messages: Any, info: Any) -> ModelResponse:
+            self.calls += 1
+            if self.calls == 1:  # first: a bad tool call; after the retry feedback: an answer
+                return ModelResponse(
+                    parts=[
+                        ToolCallPart("compute_deadline_tool", {"start": "2026-12-15", "amount": -5})
+                    ]
+                )
+            return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name, self.final)])
+
+    llm = NegativeThenFine(decision(), search=False)
+    graph = build_graph(make_deps(tmp_path, llm), InMemorySaver())
+    out = run(graph.ainvoke(turn_input("alice", "Wann soll ich erinnert werden?"), cfg()))
+    assert out["answer"] and llm.calls == 2

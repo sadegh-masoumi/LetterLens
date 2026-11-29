@@ -5,17 +5,26 @@ Re-running ingestion is cheap:
 * for a changed document, only chunks with a new `content_hash` are embedded;
   chunks that disappeared are deleted, unchanged ones are kept (renumbered);
 * with `prune=True`, documents that are no longer in the source list are deleted.
+
+Every document passes the ingestion guard first (sanitising, quarantine of
+injected paragraphs, PII masking for non-public owners; see guardrails/pipeline.py).
 """
 
 from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
+from letterlens.config import Settings, get_settings
+from letterlens.guardrails.pipeline import guard_document
 from letterlens.ingestion.chunkers import Chunk, Chunker
 from letterlens.ingestion.documents import Document
 from letterlens.ingestion.embedders import Embedder
 from letterlens.ingestion.store import ChunkStore
+
+if TYPE_CHECKING:
+    from letterlens.security.vault import PiiVault
 
 log = logging.getLogger(__name__)
 
@@ -29,6 +38,7 @@ class IngestStats:
     chunks_kept: int = 0
     chunks_deleted: int = 0
     removed_sources: list[str] = field(default_factory=list)
+    paragraphs_quarantined: int = 0
 
 
 def _dedupe(chunks: list[Chunk]) -> list[Chunk]:
@@ -50,6 +60,8 @@ async def ingest(
     docs: list[Document],
     owner: str,
     prune: bool = False,
+    pii_vault: PiiVault | None = None,
+    settings: Settings | None = None,
 ) -> IngestStats:
     if any(d.owner != owner for d in docs):
         raise ValueError("all documents of one ingest run must have the same owner")
@@ -57,8 +69,11 @@ async def ingest(
         index, chunker=chunker.name, embed_model=embedder.model_name, dims=embedder.dims
     )
     stats = IngestStats()
+    s = settings or get_settings()
 
-    for doc in docs:
+    for raw_doc in docs:
+        doc, report = guard_document(raw_doc, s, vault=pii_vault)
+        stats.paragraphs_quarantined += len(report.quarantined)
         doc_hash = doc.content_hash
         with store.connection() as conn:
             if store.document_hash(conn, index, owner, doc.source) == doc_hash:

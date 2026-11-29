@@ -35,6 +35,7 @@ make eval-answers     # answer quality with LLM judge -> eval/results/answers.md
 make eval-gate        # CI gate: replay eval/cache/gate, check eval/thresholds.yaml (no network)
 make eval-gate-record # re-record the gate cache with real models; commit eval/cache/gate/ afterwards
 make mcp / mcp-stdio  # MCP knowledge server (HTTP :8001/mcp with X-User-Id, or stdio with MCP_STDIO_USER)
+make redteam LABEL=after  # red-team attacks through the API (real LLM) -> eval/results/redteam_<label>.md
 ```
 
 ## Where things live
@@ -60,7 +61,9 @@ make mcp / mcp-stdio  # MCP knowledge server (HTTP :8001/mcp with X-User-Id, or 
 - `src/letterlens/mcp_server/` — `server.py` (`MCPServer` = mcp v2's FastMCP; identity from transport, never from tool args), `__main__.py` (stdio/http).
 - `src/letterlens/api/chat.py` — `/chat`, `/threads/{id}`, approve/reject; graph + AsyncPostgresSaver created lazily.
 - Agent tests: `tests/agent_fakes.py` (scripted tool-calling FunctionModel), `tests/integration/test_agent_restart.py` (resume after restart), `tests/unit/test_ui.py` (Streamlit AppTest).
-- Other subpackages (`guardrails`, `security`) are filled in Phase 5.
+- `src/letterlens/guardrails/` — `sanitize.py` (NFKC, invisible chars, hidden PDF spans: white / <2 pt / off-page), `pii.py` (Presidio + German recognizers, tokens `<PERSON_1>`, `restore`), `injection.py` (scored heuristics, per-paragraph quarantine), `pipeline.py` (`check_pdf`, `check_message`, `guard_document` for ingestion), `output.py` (chunk re-check, ungrounded sentences, scrub claimed side effects).
+- `src/letterlens/security/` — `vault.py` (per-user `pii_vault` table; the only place real values live), `audit.py` (`audit_log`, no raw input). **State, DB rows, traces and prompts hold tokens only; real values are restored at the API boundary for the owner.**
+- Red team: `eval/attacks/attacks.yaml`, `scripts/run_redteam.py --label before|after` (real LLM, ~$0.2) → `eval/results/redteam_*.md`, summarised in `SECURITY.md`. Security tests: `tests/security/` (no LLM, no DB).
 - `prompts/` versioned prompt files (`name.vN.md`) — never inline long prompts.
 - `tests/unit` (no network, no DB), `tests/integration` (marker `db`), `tests/security`. Marker `llm` = real API calls, opt-in.
 - `notes/` (Persian learning notes) and `outbox/`, `data/raw/` are gitignored.

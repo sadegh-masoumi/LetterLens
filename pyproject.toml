@@ -7,6 +7,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "de-core-news-sm",
     "faker==40.63.0",
     "fastapi==0.165.0",
     "holidays==0.109",
@@ -18,6 +19,8 @@ dependencies = [
     "numpy==2.5.5",
     "opentelemetry-exporter-otlp-proto-http==1.45.2",
     "pgvector==0.5.1",
+    "presidio-analyzer==2.2.362",
+    "presidio-anonymizer==2.2.366",
     "psycopg[binary,pool]==3.3.9",
     "pydantic==2.14.4",
     "pydantic-ai-slim[google,mcp,openai]==2.75.0",
@@ -27,6 +30,7 @@ dependencies = [
     "pyyaml==6.0.4",
     "reportlab==5.1.2",
     "sentence-transformers==6.3.0",
+    "spacy==3.8.18",
     "streamlit==1.67.0",
     "torch==2.15.0",
     "uvicorn[standard]==0.54.0",
@@ -43,6 +47,9 @@ dev = [
     "pytest-cov==7.1.0",
     "ruff==0.17.6",
     "types-pyyaml==6.0.12.20261122",
+]
+nlp-lg = [
+    "de-core-news-lg",
 ]
 
 [tool.ruff]
@@ -93,3 +100,5 @@ explicit = true
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+de-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/de_core_news_sm-3.8.0/de_core_news_sm-3.8.0-py3-none-any.whl" }
+de-core-news-lg = { url = "https://github.com/explosion/spacy-models/releases/download/de_core_news_lg-3.8.0/de_core_news_lg-3.8.0-py3-none-any.whl" }

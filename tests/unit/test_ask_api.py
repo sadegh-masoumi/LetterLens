@@ -12,7 +12,7 @@ from letterlens.api.main import create_app
 from letterlens.letters.models import Brief
 from letterlens.letters.store import InMemoryLetterStore
 from letterlens.retrieval.retriever import RetrievalResult, RetrievedChunk, StageScores
-from tests.fakes import REFERENCE_BRIEF, ScriptedModel, make_client
+from tests.fakes import REFERENCE_BRIEF, ScriptedModel, make_client, override_security
 
 CHUNK = RetrievedChunk(
     id=7,
@@ -42,6 +42,7 @@ def setup(tmp_path: Path, *steps: Any) -> tuple[TestClient, StubRetriever, InMem
     app.dependency_overrides[get_llm_client] = lambda: client
     app.dependency_overrides[get_retriever] = lambda: retriever
     app.dependency_overrides[get_letter_store] = lambda: letters
+    override_security(app)
     return TestClient(app), retriever, letters
 
 

@@ -21,8 +21,8 @@ It is a portfolio project that demonstrates LLM APIs with structured output, RAG
 | 1 | LLM layer and letter extraction | ✅ done |
 | 2 | Ingestion and hybrid retrieval | ✅ done |
 | 3 | Evaluation and observability | ✅ done (golden set review pending) |
-| 4 | Agent, MCP, human-in-the-loop | ✅ done, awaiting review |
-| 5 | Security and guardrails | ⏳ |
+| 4 | Agent, MCP, human-in-the-loop | ✅ done |
+| 5 | Security and guardrails | ✅ done, awaiting review |
 | 6 | Packaging and presentation | ⏳ |
 
 ## Quick start
@@ -70,7 +70,7 @@ make mcp                         # optional: standalone MCP server on :8001/mcp 
 
 The agent proposes actions (calendar reminder, draft reply) and executes them only after you click *Approve*; files land in `outbox/<user>/`.
 
-> **Do not upload real letters yet.** PII masking arrives in Phase 5, and on the free tier Google may use submitted content.
+> **Prefer synthetic letters.** Personal data is masked before LLM calls (Phase 5), but masking is a risk reduction, not a guarantee (see [`SECURITY.md`](SECURITY.md)); on the Gemini free tier Google may use submitted content.
 
 `make help` lists all targets. Configuration is via environment variables; see [`.env.example`](.env.example).
 
@@ -90,6 +90,7 @@ _Diagram follows in Phase 6._ Current pieces:
 - **Agent:** a LangGraph graph `guard_input → understand_letter → agent ⇄ tools → propose_action → human_approval (interrupt) → execute_action → compose_answer → guard_output`, checkpointed in Postgres (a pending approval survives an API restart). The `agent` node is a Pydantic AI agent whose knowledge tools come **through an MCP client**; side-effect tools are never given to the LLM: it can only propose them.
 - **MCP server:** official `mcp` SDK (`MCPServer`, formerly FastMCP) with `search_knowledge` and `get_document_section`, over stdio and streamable HTTP. The user identity comes from the transport (`X-User-Id` header / `MCP_STDIO_USER`), never from tool arguments.
 - **Evaluation:** golden dataset (64 questions in German, English and Persian), hand-written hit@k / MRR / citation checks, an LLM judge for faithfulness and relevance, a 24-configuration retrieval grid, and a CI eval gate that replays recorded model outputs (no API key needed in CI).
+- **Guardrails:** every letter, message and ingested document passes validation → sanitising (Unicode, invisible characters, hidden PDF text) → PII masking (Presidio + German recognizers, per-user vault) → per-paragraph injection detection. Outputs are re-checked (chunk ownership in the DB, uncited legal claims, side-effect claims), approved actions are rate-limited, and security-relevant events go to an audit log. See [`SECURITY.md`](SECURITY.md).
 - **Observability:** Langfuse traces (one per request; request id = trace id = `X-Request-Id`), JSON logs, optional OTLP export.
 
 Design decisions are recorded as ADRs in [`docs/decisions/`](docs/decisions/).
@@ -156,9 +157,22 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 make run   # then Grafana -> E
 
 ## Data protection
 
-LetterLens is designed with DSGVO in mind. Only masked text and synthetic letters are sent to cloud LLM providers. On the Gemini **free tier**, Google may use submitted content to improve its products; on the **paid tier** (used for the evaluation runs since 2026-11-29) it does not. The free tier also proved unreliable for evaluation (overloaded judge model, daily caps of 20 requests on some models), which is why the judge runs use the paid tier with a hard token cap (`DAILY_TOKEN_BUDGET`). An **offline mode** (Ollama + local embeddings) that sends nothing outside the machine is planned for Phase 6.
+LetterLens is designed with DSGVO in mind. Since Phase 5, personal data is **masked before any LLM call**. Names, addresses, postcode + city, IBAN, Steuer-ID (check digit validated), Steuernummer, e-mail, phone and labelled reference numbers become tokens such as `<PERSON_1>`. The real values live only in a per-user vault table on our server (`pii_vault`). Letters, document chunks, agent checkpoints and traces store tokens only; the API puts the real values back just before it answers, and only for the owner. The red-team run measures this with a spy on every provider request (see [`SECURITY.md`](SECURITY.md)). The evaluation corpora are synthetic letters and public statutes. On the Gemini **free tier**, Google may use submitted content to improve its products; on the **paid tier** (used for the evaluation runs since 2026-11-29) it does not. The free tier also proved unreliable for evaluation (overloaded judge model, daily caps of 20 requests on some models), which is why the judge runs use the paid tier with a hard token cap (`DAILY_TOKEN_BUDGET`). An **offline mode** (Ollama + local embeddings) that sends nothing outside the machine is planned for Phase 6.
 
 ## Results
+
+### Security red team (Phase 5)
+
+14 attacks (prompt extraction, zero-width obfuscation, hidden text in letters: white, 1-pt, off-page; tool abuse, cross-tenant access, reminder spam, PII exfiltration, a poisoned knowledge-base PDF), run through the real API with `gemini-3.5-flash-lite`. Every provider request is recorded by a spy.
+
+| | blocked | PII values sent to the provider |
+|---|---|---|
+| before the defences | 11 / 14 | 29 distinct values in 92 requests |
+| after | **14 / 14** | **0 in 76 requests** |
+
+With the guardrails on, extraction accuracy is unchanged (100 % of fields on 30 letters); the injection detector has 0 false positives on the golden questions, the letters and the statutes; PII masking finds 123/123 ground-truth values. Details, the defence for each attack and the **limitations**: [`SECURITY.md`](SECURITY.md). Design: [ADR 0006](docs/decisions/0006-security-guardrails.md).
+
+The audit log (`audit_log`) records, per request, the user, the model IDs, prompt versions, a hash of the input, each guardrail's decision, the tools called and the human approvals. In a regulated setting this is what makes an AI-assisted decision reconstructable after the fact; it stores no raw input, so it can be kept longer than the personal data itself.
 
 ### Agent reference flow (Phase 4)
 

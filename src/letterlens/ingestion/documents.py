@@ -12,6 +12,7 @@ Two loaders:
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 import unicodedata
 import zipfile
@@ -22,7 +23,10 @@ from xml.etree import ElementTree as ET
 
 import pymupdf
 
+from letterlens.guardrails.sanitize import visible_page_blocks
 from letterlens.ingestion.sources import PdfSource, StatuteSource
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -172,9 +176,17 @@ def load_pdf_bytes(data: bytes, *, source: str, title: str, owner: str) -> Docum
     with doc:
         page_blocks: list[list[str]] = []
         for i in range(doc.page_count):
-            # "blocks" = PyMuPDF's paragraph-like text regions, in reading order.
-            blocks = doc[i].get_text("blocks", sort=True)
-            page_blocks.append([b[4] for b in blocks if b[6] == 0])  # 0 = text block
+            # Paragraph-like text regions in reading order, *visible text only*: white,
+            # tiny or off-page text is dropped here (Phase 5), before chunking.
+            blocks, hidden = visible_page_blocks(doc[i], i + 1)
+            if hidden:
+                log.warning(
+                    "%s p.%d: dropped hidden text (%s)",
+                    source,
+                    i + 1,
+                    sorted({h.reason for h in hidden}),
+                )
+            page_blocks.append(blocks)
 
     # Treat each block's lines for header/footer detection.
     line_pages = [[ln for blk in blocks for ln in blk.splitlines()] for blocks in page_blocks]

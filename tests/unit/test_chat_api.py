@@ -19,6 +19,7 @@ from tests.agent_fakes import (
     make_deps,
     store_with_reference_letter,
 )
+from tests.fakes import override_security
 
 ALICE, BOB = {"X-User-Id": "alice"}, {"X-User-Id": "bob"}
 
@@ -31,6 +32,7 @@ def api(tmp_path: Path) -> tuple[TestClient, str]:
     )
     app = create_app()
     app.dependency_overrides[get_agent_graph] = lambda: graph
+    override_security(app)
     return TestClient(app), str(lid)
 
 

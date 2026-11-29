@@ -164,6 +164,20 @@ class ChunkStore:
     def delete_chunks(self, conn: psycopg.Connection, ids: Sequence[int]) -> None:
         conn.execute("DELETE FROM chunks WHERE id = ANY(%s)", (list(ids),))
 
+    def visible_owners(self, chunk_ids: list[int], *, user_id: str) -> dict[int, str]:
+        """Owner of each chunk the user may see ('public' or user_id); others are absent.
+
+        Used by the output guardrail: an independent re-check of every chunk that is
+        about to be shown, whatever path retrieved it."""
+        if not chunk_ids:
+            return {}
+        with self.connection() as conn:
+            rows = conn.execute(
+                "SELECT id, owner FROM chunks WHERE id = ANY(%s) AND owner IN ('public', %s)",
+                (list(chunk_ids), user_id),
+            ).fetchall()
+        return {int(r[0]): str(r[1]) for r in rows}
+
     def get_chunk(self, chunk_id: int, *, user_id: str) -> StoredChunk | None:
         """A chunk by id, only if it is public or owned by `user_id` (else None = 404)."""
         with self.connection() as conn:

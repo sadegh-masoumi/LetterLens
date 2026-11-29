@@ -28,6 +28,7 @@ jobs:
           --health-interval 2s --health-timeout 3s --health-retries 30
     env:
       DATABASE_URL: postgresql://letterlens:letterlens@localhost:5432/letterlens
+      PII_SPACY_MODEL: de_core_news_sm  # the large German model is a local-only extra
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7

@@ -1,11 +1,11 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction fetch ingest check-reference eval-grid eval-answers eval-gate eval-gate-record mcp mcp-stdio clean
+.PHONY: help setup up down migrate test test-llm lint fmt typecheck run ui letters eval-extraction fetch ingest check-reference eval-grid eval-answers eval-gate eval-gate-record mcp mcp-stdio redteam eval-extraction-guarded clean
 
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
 
 setup: ## Install dependencies and create .env from .env.example
-	uv sync
+	uv sync --group nlp-lg   # incl. the large German spaCy model for PII detection
 	@test -f .env || (cp .env.example .env && echo "created .env from .env.example")
 
 up: ## Start Postgres (+pgvector) and wait until healthy
@@ -74,6 +74,13 @@ mcp: ## MCP knowledge server over streamable HTTP on :8001/mcp (identity: X-User
 
 mcp-stdio: ## MCP knowledge server over stdio (identity: MCP_STDIO_USER), e.g. for MCP Inspector
 	uv run python -m letterlens.mcp_server --transport stdio
+
+LABEL ?= after
+redteam: ## red-team attacks through the API with the real LLM (LABEL=before|after)
+	uv run python scripts/run_redteam.py --label $(LABEL)
+
+eval-extraction-guarded: ## extraction accuracy with the Phase 5 input guardrails (gemini)
+	uv run python scripts/run_eval.py extraction --providers gemini --guarded
 
 clean: ## Remove caches
 	rm -rf .pytest_cache .mypy_cache .ruff_cache .coverage htmlcov

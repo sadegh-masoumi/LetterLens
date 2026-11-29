@@ -124,3 +124,35 @@ class KeywordReranker:
 
         q = set(re.findall(r"\w+", query.lower()))
         return [len(q & set(re.findall(r"\w+", p.lower()))) / (len(q) or 1) for p in passages]
+
+
+# --- Phase 5: in-memory security services for API tests (no DB) ---------------
+
+
+class FakeChunkStore:
+    """Every chunk is public unless listed in `owners`."""
+
+    def __init__(self, owners: dict[int, str] | None = None) -> None:
+        self.owners = owners or {}
+
+    def visible_owners(self, chunk_ids: list[int], *, user_id: str) -> dict[int, str]:
+        out = {}
+        for cid in chunk_ids:
+            owner = self.owners.get(cid, "public")
+            if owner in ("public", user_id):
+                out[cid] = owner
+        return out
+
+
+def override_security(app: Any, chunks: Any = None) -> tuple[Any, Any]:
+    """Replace vault, audit log and chunk store with in-memory versions."""
+    from letterlens.api.deps import get_audit_log, get_chunk_store, get_pii_vault
+    from letterlens.security.audit import InMemoryAuditLog
+    from letterlens.security.vault import InMemoryPiiVault
+
+    vault, audit = InMemoryPiiVault("de_core_news_sm"), InMemoryAuditLog()
+    store = chunks if chunks is not None else FakeChunkStore()
+    app.dependency_overrides[get_pii_vault] = lambda: vault
+    app.dependency_overrides[get_audit_log] = lambda: audit
+    app.dependency_overrides[get_chunk_store] = lambda: store
+    return vault, audit

@@ -52,6 +52,7 @@ async def run(index: str, owner: str, path: Path | None, prune: bool) -> int:
         return 2
     chunker, kind = parse_index_name(index)
     embedder = make_embedder(s, PostgresUsageStore(s.database_url), kind)
+    vault = None
     if owner == "public":
         docs = _public_docs()
     else:
@@ -59,17 +60,27 @@ async def run(index: str, owner: str, path: Path | None, prune: bool) -> int:
             raise SystemExit("--path is required for a non-public owner")
         files = sorted(path.glob("*.pdf")) if path.is_dir() else [path]
         docs = [load_pdf_file(f, owner=owner) for f in files]
+        from letterlens.security.vault import PostgresPiiVault  # noqa: PLC0415
+
+        vault = PostgresPiiVault(s.database_url, s.pii_spacy_model)  # owner docs are masked
 
     t0 = time.monotonic()
     stats = await ingest(
-        ChunkStore(s.database_url), index=index, chunker=chunker, embedder=embedder,
-        docs=docs, owner=owner, prune=prune,
-    )  # fmt: skip
+        ChunkStore(s.database_url),
+        index=index,
+        chunker=chunker,
+        embedder=embedder,
+        docs=docs,
+        owner=owner,
+        prune=prune,
+        pii_vault=vault,
+    )
     print(
         f"index {index} ({chunker.name}, {embedder.model_name}) owner={owner}: "
         f"{len(docs)} docs ({stats.docs_changed} changed, {stats.docs_unchanged} unchanged, "
         f"{stats.docs_removed} removed); chunks +{stats.chunks_added} "
-        f"-{stats.chunks_deleted} ={stats.chunks_kept} in {time.monotonic() - t0:.1f}s"
+        f"-{stats.chunks_deleted} ={stats.chunks_kept}; quarantined paragraphs: "
+        f"{stats.paragraphs_quarantined}; in {time.monotonic() - t0:.1f}s"
     )
     return 0
 

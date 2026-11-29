@@ -55,3 +55,12 @@ def install_error_handlers(app: FastAPI) -> None:
             "llm_invalid_output",
             "the language model did not return a valid result for this letter",
         )
+
+    @app.exception_handler(Exception)
+    async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
+        # Anything else: full traceback in the server log (with request id), a generic
+        # JSON error for the client - never a stack trace in the UI.
+        log.exception("unhandled error: %r", exc)
+        return _error(
+            status.HTTP_500_INTERNAL_SERVER_ERROR, "internal_error", "unexpected server error"
+        )

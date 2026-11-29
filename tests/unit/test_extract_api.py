@@ -11,7 +11,13 @@ from letterlens.api.deps import get_letter_store, get_llm_client
 from letterlens.api.main import create_app
 from letterlens.letters.store import InMemoryLetterStore
 from letterlens.llm.client import LLMClient
-from tests.fakes import REFERENCE_BRIEF, ScriptedModel, fake_settings, make_client
+from tests.fakes import (
+    REFERENCE_BRIEF,
+    ScriptedModel,
+    fake_settings,
+    make_client,
+    override_security,
+)
 
 LETTER = Path(__file__).resolve().parents[2] / "data" / "synthetic" / "letters" / "letter_001.pdf"
 ALICE = {"X-User-Id": "alice"}
@@ -22,6 +28,7 @@ def api_with(client: LLMClient, letters: InMemoryLetterStore | None = None) -> T
     app.dependency_overrides[get_llm_client] = lambda: client
     store = letters if letters is not None else InMemoryLetterStore()
     app.dependency_overrides[get_letter_store] = lambda: store
+    override_security(app)
     return TestClient(app)
 
 
@@ -92,6 +99,7 @@ def test_missing_model_config_is_503(tmp_path: Path, monkeypatch: pytest.MonkeyP
     )
     app = create_app()
     app.dependency_overrides[get_letter_store] = InMemoryLetterStore
+    override_security(app)
     r = upload(TestClient(app), LETTER.read_bytes())
     assert r.status_code == 503
     assert r.json()["error"] == "llm_not_configured"

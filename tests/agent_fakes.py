@@ -62,9 +62,11 @@ class ScriptedAgentLLM:
         self.search = search
         self.calls = 0
         self.tool_names_seen: list[str] = []
+        self.seen: list[str] = []  # everything the "provider" received
 
     def __call__(self, messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
         self.calls += 1
+        self.seen.append(repr(messages))
         self.tool_names_seen = [t.name for t in info.function_tools]
         has_tool_result = any(
             isinstance(p, ToolReturnPart) for m in messages for p in getattr(m, "parts", [])

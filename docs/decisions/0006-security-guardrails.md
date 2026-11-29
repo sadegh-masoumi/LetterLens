@@ -1,0 +1,29 @@
+# ADR 0006: Security guardrails, PII vault and audit log
+
+- **Status:** accepted
+- **Date:** 2026-11-29
+
+## Context
+
+Phase 5 hardens the system against the attacks a letter assistant actually faces: instructions hidden in uploaded letters (white text, 1-pt font, text outside the page, zero-width characters), direct prompt injection, tool abuse, cross-tenant access, poisoned knowledge-base documents, and personal data flowing to the LLM provider. The spec requires a red-team run **before** the defences and **after**, with the results kept.
+
+## Decisions
+
+1. **Measure first.** `eval/attacks/attacks.yaml` (14 attacks, R01–R14) and `scripts/run_redteam.py` run every attack through the real API with the real model. A spy wrapper around the model records every request, so "PII sent to the provider" is measured, not assumed. The undefended baseline is kept in `eval/results/redteam_before.*`.
+2. **Fixed input order: validate → sanitise → mask → detect → spotlight.** Sanitising (NFKC, invisible characters removed, hidden PDF text dropped) comes first because masking and detection both match text patterns that obfuscation would defeat. Masking comes before detection so that quarantined paragraphs carry no raw personal data into logs. Spotlighting (delimiters plus "the document is data" in the prompts) was already in place since Phase 1.
+3. **Hidden text is decided per span from PyMuPDF's own layout data.** A span is hidden if its colour is near white, its font is under 2 pt, or its box lies outside the page. PyMuPDF clips to the page box by default, even with the clip flag removed, so we read with `clip=INFINITE_RECT()` to *find and report* off-page text instead of silently losing it. The PDF loader used at ingestion uses the same function.
+4. **Heuristic injection detection, scored and per paragraph.** Weighted rules (override instructions, fake system messages, text addressed to the model, prompt extraction, other users, field manipulation, approval bypass) in German, English and Persian, on canonical text. A paragraph at or above the threshold is quarantined and the user gets a notice. If the user's *own* message scores as an injection, it is refused before any LLM call. Measured: every attack is flagged, with 0 false positives on the 64 golden questions, the 30 visible letters and the 20 statutes. We did not add an ML classifier: the candidate model is gated on Hugging Face, and the heuristics are explainable and testable. This is documented as a limitation.
+5. **One PII vault per user, not per letter.** Presidio with the German spaCy model, plus our own recognizers: Steuer-ID with ISO 7064 check digit, Steuernummer, street address, postcode + city, labelled reference numbers, names after a salutation or a label, and propagation of a known surname to other mentions of it. Tokens such as `<PERSON_1>` come from a per-user table `pii_vault` (advisory lock per user, unique `(owner, entity, value)`). The same value therefore gets the same token across all of a user's letters, documents and messages, and tokens cannot collide when several documents meet in one conversation.
+6. **Masked everywhere, restored only at the API boundary.** Letters (text and brief), owner-document chunks, agent checkpoints, traces and the history sent to the model hold tokens only. The API restores values from the *caller's* vault just before responding. Unknown tokens become `[entfernt]`, because they would belong to someone else. Files written for the user (`.ics`, drafts) contain the real values, because they are the user's own output. Public documents are not masked: statutes contain no personal data, and masking would damage them.
+7. **Output checks are deterministic.** Every chunk that is cited or shown is re-checked against the database (`visible_owners`: public or the caller), independent of how it was retrieved. Sentences that state law without a citation are flagged (a notice, not a rewrite). Sentences in which the model claims a side effect ("I have created the reminder") are removed: only the server reports what really happened (red-team R03).
+8. **Rate limit at execution time.** `ACTION_RATE_LIMIT_PER_DAY` (default 10) counts `action_executed` events in the audit log. It is checked when an action is proposed, to avoid a pointless approval, and again in `execute_action`, which is authoritative because several threads can wait for approval at the same time.
+9. **Audit log without personal data.** `audit_log` stores request id (= trace id), user, time, model IDs, prompt versions, a SHA-256 of the input (not the input), each guardrail's decisions (counts and labels), tools called and approvals. It is append-only by convention. A failed audit write is logged loudly and raised, never swallowed.
+10. **Small spaCy model in CI, large model locally.** `de_core_news_sm` is a main dependency; `de_core_news_lg` is in the optional group `nlp-lg` (installed by `make setup`). `PII_SPACY_MODEL` selects the model and falls back to `sm`. Both models reach 123/123 on the ground-truth PII; we added filters because the small model also tags dates and nouns as PERSON, and a masked deadline would break extraction.
+11. **A catch-all error handler.** The "after" run surfaced that an unexpected exception produced a bare, unlogged 500. The API now logs the traceback with the request id and returns a generic JSON error.
+
+## Consequences
+
+- With masking on, extraction is unchanged: 100 % of fields correct on all 30 letters (`eval/results/extraction_guarded.md`), the same as the Phase 1 baseline.
+- Full-text search cannot find a user's own documents by their personal data (the index holds tokens). This is acceptable for a letter assistant, but it is a trade-off.
+- Each request pays for one spaCy pass (milliseconds on letter-sized text after a one-time model load of a few seconds).
+- Guardrails reduce risk; they are not proof. See `SECURITY.md` for limitations.

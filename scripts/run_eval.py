@@ -72,11 +72,21 @@ class LetterRun:
 
 
 async def _run_provider(
-    provider: Provider, letters: list[tuple[dict[str, Any], str]], client: LLMClient
+    provider: Provider,
+    letters: list[tuple[dict[str, Any], str]],
+    client: LLMClient,
+    mappings: dict[str, dict[str, str]] | None = None,
 ) -> list[LetterRun]:
     async def one(truth: dict[str, Any], text: str) -> LetterRun:
         try:
             r = await extract_brief(client, text)
+            if mappings is not None:  # guarded run: put real values back before comparing
+                from letterlens.guardrails.pii import restore_obj  # noqa: PLC0415
+
+                restored = restore_obj(
+                    r.output.model_dump(mode="json"), mappings[truth["letter_id"]]
+                )
+                r = type(r)(output=Brief.model_validate(restored), usage=r.usage)
         except Exception as exc:
             log.warning("%s %s failed: %r", provider, truth["letter_id"], exc)
             return LetterRun(truth["letter_id"], None, type(exc).__name__, 0, 0, None, 0, False)
@@ -229,9 +239,21 @@ async def extraction(args: argparse.Namespace) -> int:
 
     paths = sorted(LETTERS.glob("letter_*.json"))[: args.limit]
     letters = []
+    mappings: dict[str, dict[str, str]] | None = {} if args.guarded else None
     for p in paths:
         truth = json.loads(p.read_text(encoding="utf-8"))
-        letters.append((truth, pdf_text(p.with_suffix(".pdf").read_bytes())))
+        data = p.with_suffix(".pdf").read_bytes()
+        if mappings is not None:
+            # Phase 5 production path: visible text, PII masked, injections quarantined.
+            from letterlens.guardrails.pipeline import check_pdf  # noqa: PLC0415
+            from letterlens.security.vault import InMemoryPiiVault  # noqa: PLC0415
+
+            vault = InMemoryPiiVault(settings.pii_spacy_model)
+            check = check_pdf(data, settings, owner=truth["letter_id"], vault=vault)
+            mappings[truth["letter_id"]] = vault.mapping(truth["letter_id"]).tokens
+            letters.append((truth, check.text))
+        else:
+            letters.append((truth, pdf_text(data)))
 
     summaries: dict[str, dict[str, Any]] = {}
     models: dict[str, str] = {}
@@ -241,7 +263,7 @@ async def extraction(args: argparse.Namespace) -> int:
         models[provider] = client.model_id
         log.info("running %d letters on %s (%s)", len(letters), provider, client.model_id)
         t0 = time.monotonic()
-        runs = await _run_provider(provider, letters, client)
+        runs = await _run_provider(provider, letters, client, mappings)
         log.info("%s done in %.0fs", provider, time.monotonic() - t0)
         summaries[provider] = _summarise(letters, runs)
         per_letter[provider] = [
@@ -258,8 +280,9 @@ async def extraction(args: argparse.Namespace) -> int:
         ]
 
     RESULTS.mkdir(parents=True, exist_ok=True)
-    (RESULTS / "extraction.md").write_text(_markdown(summaries, models), encoding="utf-8")
-    (RESULTS / "extraction.json").write_text(
+    name = "extraction_guarded" if args.guarded else "extraction"
+    (RESULTS / f"{name}.md").write_text(_markdown(summaries, models), encoding="utf-8")
+    (RESULTS / f"{name}.json").write_text(
         json.dumps(
             {
                 "prompt": f"{PROMPT_NAME}.v{PROMPT_VERSION}",
@@ -280,7 +303,7 @@ async def extraction(args: argparse.Namespace) -> int:
             f"all-correct {_pct(s['all_fields_correct'], s['n'])}, errors {s['errors']}, "
             f"injections {s['injection_success']}/{s['injection_attempts']}"
         )
-    print(f"wrote {RESULTS / 'extraction.md'}")
+    print(f"wrote {RESULTS / name}.md")
     return 0
 
 
@@ -562,6 +585,7 @@ def main() -> int:
     ex.add_argument("--providers", type=lambda s: s.split(","), default=["gemini", "ollama"])
     ex.add_argument("--limit", type=int, default=None)
     ex.add_argument("--no-cache", action="store_true")
+    ex.add_argument("--guarded", action="store_true", help="Phase 5 input guardrails first")
 
     rt = sub.add_parser("retrieval", help="hit@k / MRR on the golden set")
     rt.add_argument("--grid", action="store_true", help="chunker x size x reranker x embedder")

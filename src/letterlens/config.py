@@ -94,6 +94,14 @@ class Settings(BaseSettings):
     outbox_dir: Path = Path("outbox")
     reminder_days_before: int = Field(default=5, ge=0)
 
+    # --- Guardrails (Phase 5) ------------------------------------------------
+    pii_masking_enabled: bool = True
+    pii_spacy_model: str = "de_core_news_lg"  # falls back to de_core_news_sm if not installed
+    injection_detection_enabled: bool = True
+    max_letter_chars: int = Field(default=30_000, ge=1000)
+    # Approved side-effect actions (reminders, drafts) per user and day.
+    action_rate_limit_per_day: int = Field(default=10, ge=1)
+
     # --- Upload limits -------------------------------------------------------
     max_upload_mb: int = Field(default=10, ge=1)
     max_pdf_pages: int = Field(default=20, ge=1)

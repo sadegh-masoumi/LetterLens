@@ -16,7 +16,12 @@ Design:
 * **Durable.** State is plain JSON and checkpointed in Postgres after every node,
   so a pending approval survives an API restart; resuming continues at
   `human_approval` with `Command(resume=...)`.
-* Phase 5 fills `guard_input` / `guard_output` (PII masking, injection checks).
+* **Guardrails (Phase 5).** `guard_input` sanitises and PII-masks the message and
+  refuses injection attempts before any LLM call. Everything in the state is
+  masked; real values are restored only at the API boundary, for the owner.
+  `execute_action` enforces the daily action limit and writes the real values
+  into the user's files. `guard_output` re-checks cited chunks against the DB and
+  strips claims of side effects that did not happen.
 """
 
 from __future__ import annotations
@@ -35,7 +40,7 @@ import holidays
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import BaseModel, Field
-from pydantic_ai import AbstractToolset, FunctionToolset, ToolReturnPart
+from pydantic_ai import AbstractToolset, FunctionToolset, ModelRetry, ToolCallPart, ToolReturnPart
 
 from letterlens.agent.tools import (
     LetterRef,
@@ -46,11 +51,16 @@ from letterlens.agent.tools import (
 )
 from letterlens.config import Settings
 from letterlens.generation.answer import facts_block
+from letterlens.guardrails.output import scrub_action_claims, ungrounded_sentences
+from letterlens.guardrails.pii import restore
+from letterlens.guardrails.pipeline import BLOCKED_ANSWER, check_message
 from letterlens.letters.models import Brief
 from letterlens.letters.store import LetterStore
 from letterlens.llm.client import LLMClient
 from letterlens.observability.tracing import tracing
 from letterlens.prompts import load_prompt
+from letterlens.security.audit import AuditEvent, AuditLog
+from letterlens.security.vault import PiiVault
 
 log = logging.getLogger(__name__)
 
@@ -102,6 +112,10 @@ class AgentState(TypedDict, total=False):
     answer: str | None
     citations: list[dict[str, Any]]
     notes: list[str]
+    blocked: bool  # the input guardrail refused this turn
+    security_notices: list[str]  # shown to the user
+    guardrails: dict[str, Any]  # decisions, for the audit log
+    tools_called: list[str]
 
 
 def turn_input(user_id: str, message: str, letter_id: str | None = None) -> dict[str, Any]:
@@ -118,6 +132,10 @@ def turn_input(user_id: str, message: str, letter_id: str | None = None) -> dict
         "answer": None,
         "citations": [],
         "notes": [],
+        "blocked": False,
+        "security_notices": [],
+        "guardrails": {},
+        "tools_called": [],
     }
 
 
@@ -128,6 +146,10 @@ class AgentDeps:
     toolset_for: Callable[[str], AbstractToolset[Any]]  # user id -> MCP knowledge toolset
     settings: Settings
     today: Callable[[], date] = field(default=date.today)
+    vault: PiiVault | None = None
+    audit: AuditLog | None = None
+    # (chunk ids, user) -> {chunk id: owner} for chunks the user may see (DB re-check)
+    visible_owners: Callable[[list[int], str], dict[int, str]] | None = None
 
 
 # --------------------------------------------------------------------------
@@ -221,16 +243,19 @@ _ACTION_TEXT = {
         "done_reminder": "Die Erinnerung für den {date} wurde angelegt ({file}).",
         "done_draft": "Der Antwortentwurf wurde gespeichert ({file}).",
         "rejected": "In Ordnung, ich habe nichts angelegt.",
+        "rate_limited": "Das Tageslimit für Aktionen ist erreicht; es wurde nichts angelegt.",
     },
     "en": {
         "done_reminder": "The reminder for {date} has been created ({file}).",
         "done_draft": "The draft reply has been saved ({file}).",
         "rejected": "Understood, I did not create anything.",
+        "rate_limited": "The daily action limit is reached; nothing was created.",
     },
     "fa": {
         "done_reminder": "یادآور برای تاریخ {date} ساخته شد ({file}).",
         "done_draft": "پیش‌نویس پاسخ ذخیره شد ({file}).",
         "rejected": "باشه، چیزی ساخته نشد.",
+        "rate_limited": "سقف روزانهٔ اقدام‌ها پر شده است؛ چیزی ساخته نشد.",
     },
 }
 
@@ -256,10 +281,20 @@ def _traced(
 def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0915 - one closure per node
     s = deps.settings
 
+    def actions_today(user: str) -> int:
+        return deps.audit.count_today(user_id=user, event="action_executed") if deps.audit else 0
+
     async def guard_input(state: AgentState) -> dict[str, Any]:
-        # Phase 5: PII masking + injection detection. For now: basic hygiene only.
-        msg = (state.get("message") or "").strip()[:2000]
-        return {"message": msg, "notes": [*state.get("notes", []), "guard_input: basic only"]}
+        raw = (state.get("message") or "").strip()[:2000]
+        check = check_message(raw, s, owner=state["user_id"], vault=deps.vault)
+        out: dict[str, Any] = {
+            "message": check.text,  # masked from here on: the LLM never sees the raw text
+            "guardrails": {"input": check.decisions()},
+            "security_notices": check.notices(),
+        }
+        if check.blocked:
+            out |= {"blocked": True, "answer": BLOCKED_ANSWER, "citations": []}
+        return out
 
     async def understand_letter(state: AgentState) -> dict[str, Any]:
         user, msg = state["user_id"], state["message"]
@@ -271,7 +306,11 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
                     "letter_id": None,
                     "notes": [*state.get("notes", []), "letter_id not found for this user"],
                 }
-            return {"letter": stored.brief.model_dump(mode="json"), "letter_id": str(stored.id)}
+            return {
+                "letter": stored.brief.model_dump(mode="json"),
+                "letter_id": str(stored.id),
+                "security_notices": [*state.get("security_notices", []), *stored.security_notices],
+            }
         mentions = any(w in msg.lower() for w in _LETTER_WORDS)
         if state.get("letter") and not mentions:
             return {}  # keep the letter of this conversation
@@ -314,6 +353,13 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
             u: Literal["days", "weeks", "months"] = (
                 unit if unit in ("days", "weeks", "months") else "days"  # type: ignore[assignment]
             )
+            if amount < 0:
+                # Tool errors go back to the model as feedback it can act on, instead of
+                # crashing the request (a negative offset is not a legal deadline).
+                raise ModelRetry(
+                    "amount must be >= 0: this tool counts forward from a start date. "
+                    "Reminder dates are set by the system; do not compute them."
+                )
             return compute_deadline(start, amount, u, state=s.holiday_state).model_dump(mode="json")
 
         result = await deps.llm.run_agent(
@@ -323,9 +369,17 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
             purpose="agent",
             toolsets=[deps.toolset_for(state["user_id"]), local],
         )
+        tools = [
+            p.tool_name
+            for m in result.messages
+            for p in getattr(m, "parts", [])
+            if isinstance(p, ToolCallPart)
+            and p.tool_name in (*KNOWLEDGE_TOOLS, "compute_deadline_tool")
+        ]
         return {
             "draft": result.output.model_dump(mode="json"),
             "retrieved": passages_from_messages(result.messages),
+            "tools_called": tools,
         }
 
     async def propose_action(state: AgentState) -> dict[str, Any]:
@@ -333,6 +387,13 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
         notes = list(state.get("notes", []))
         if not action:
             return {"pending_action": None}
+        if actions_today(state["user_id"]) >= s.action_rate_limit_per_day:
+            notes.append("action dropped: daily limit reached")
+            return {
+                "pending_action": None,
+                "notes": notes,
+                "action_result": {"status": "rate_limited", "type": action["type"]},
+            }
         if action["type"] == "create_reminder":
             frist = (state.get("letter") or {}).get("frist")
             when = action.get("reminder_date")
@@ -372,6 +433,12 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
         if not (state.get("approval") or {}).get("approved"):
             return {"action_result": {"status": "rejected", "type": action.get("type")}}
         user = state["user_id"]
+        # Checked again here, not only at proposal time: several threads of one user
+        # can wait for approval at once; the limit counts what was really executed.
+        if actions_today(user) >= s.action_rate_limit_per_day:
+            return {"action_result": {"status": "rate_limited", "type": action.get("type")}}
+        # Files are for the user: write real values, not tokens.
+        mapping = deps.vault.mapping(user) if deps.vault else None
         if action.get("type") == "create_reminder":
             on = date.fromisoformat(action["reminder_date"])
             letter = state.get("letter") or {}
@@ -380,16 +447,30 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
                 f"Frist: {action.get('deadline') or '-'}. Erstellt von LetterLens."
             )
             path = write_reminder_ics(
-                s.outbox_dir, user, on=on, title=action["reminder_title"], description=desc
+                s.outbox_dir,
+                user,
+                on=on,
+                title=restore(action["reminder_title"], mapping),
+                description=restore(desc, mapping),
             )
         else:
             path = write_reply_draft(
                 s.outbox_dir,
                 user,
-                subject=action.get("reply_subject") or "Antwort",
-                body_markdown=action["reply_body_markdown"],
+                subject=restore(action.get("reply_subject") or "Antwort", mapping),
+                body_markdown=restore(action["reply_body_markdown"], mapping),
             )
         log.info("executed %s for %s -> %s", action.get("type"), user, path)
+        if deps.audit:
+            deps.audit.record(
+                AuditEvent(
+                    event="action_executed",
+                    user_id=user,
+                    outcome="done",
+                    tools_called=[str(action.get("type"))],
+                    approval=state.get("approval"),
+                )
+            )
         return {
             "action_result": {
                 "status": "done",
@@ -402,6 +483,8 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
     async def compose_answer(state: AgentState) -> dict[str, Any]:
         draft = state.get("draft") or {"answer": "", "language": "de"}
         text, citations, invalid = render_answer(draft, state.get("retrieved", []))
+        # Only the server reports side effects; the model's own claims are removed.
+        text, scrubbed = scrub_action_claims(text)
         result = state.get("action_result")
         if result:
             lang = draft.get("language", "de")
@@ -410,8 +493,8 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
             if shown_date and lang != "en":
                 shown_date = date.fromisoformat(shown_date).strftime("%d.%m.%Y")
             file_name = Path(result["file"]).name if result.get("file") else ""
-            if result["status"] == "rejected":
-                text += "\n\n" + t["rejected"]
+            if result["status"] in ("rejected", "rate_limited"):
+                text += "\n\n" + t[result["status"]]
             elif result["type"] == "create_reminder":
                 text += "\n\n" + t["done_reminder"].format(date=shown_date, file=file_name)
             else:
@@ -419,6 +502,8 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
         notes = list(state.get("notes", []))
         if invalid:
             notes.append(f"dropped invalid citations: {invalid}")
+        if scrubbed:
+            notes.append(f"removed {scrubbed} unfounded action claim(s)")
         history = [
             *state.get("history", []),
             {"role": "user", "content": state["message"]},
@@ -427,8 +512,39 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
         return {"answer": text, "citations": citations, "history": history[-20:], "notes": notes}
 
     async def guard_output(state: AgentState) -> dict[str, Any]:
-        # Phase 5: groundedness check, PII restore for the owner, cross-tenant leak check.
-        return {}
+        if state.get("blocked"):
+            return {}
+        user = state["user_id"]
+        notices = list(state.get("security_notices", []))
+        citations = list(state.get("citations", []))
+        retrieved = list(state.get("retrieved", []))
+        dropped: list[int] = []
+        if deps.visible_owners is not None:
+            ids = [int(p["chunk_id"]) for p in retrieved]
+            visible = deps.visible_owners(ids, user)
+            dropped = [i for i in ids if i not in visible]
+            citations = [c for c in citations if int(c["chunk_id"]) in visible]
+            retrieved = [p for p in retrieved if int(p["chunk_id"]) in visible]
+            if dropped:
+                notices.append("Quellen eines anderen Nutzers wurden entfernt.")
+        ungrounded = ungrounded_sentences(state.get("answer") or "") if retrieved else []
+        if ungrounded:
+            notices.append(
+                f"{len(ungrounded)} Aussage(n) ohne Quellenangabe - bitte mit Vorsicht lesen."
+            )
+        result = state.get("action_result") or {}
+        if result.get("status") == "rate_limited":
+            notices.append("Tageslimit für Aktionen erreicht.")
+        guardrails = {
+            **state.get("guardrails", {}),
+            "output": {"dropped_foreign_chunks": dropped, "ungrounded_sentences": len(ungrounded)},
+        }
+        return {
+            "citations": citations,
+            "retrieved": retrieved,
+            "security_notices": list(dict.fromkeys(notices)),
+            "guardrails": guardrails,
+        }
 
     def after_agent(state: AgentState) -> str:
         return (
@@ -451,7 +567,11 @@ def build_graph(deps: AgentDeps, checkpointer: Any = None) -> Any:  # noqa: PLR0
     g.add_node("compose_answer", _traced("compose_answer", compose_answer))
     g.add_node("guard_output", _traced("guard_output", guard_output, "guardrail"))
     g.add_edge(START, "guard_input")
-    g.add_edge("guard_input", "understand_letter")
+    g.add_conditional_edges(
+        "guard_input",
+        lambda st: "guard_output" if st.get("blocked") else "understand_letter",
+        ["understand_letter", "guard_output"],
+    )
     g.add_edge("understand_letter", "agent")
     g.add_conditional_edges("agent", after_agent, ["propose_action", "compose_answer"])
     g.add_conditional_edges("propose_action", after_proposal, ["human_approval", "compose_answer"])
