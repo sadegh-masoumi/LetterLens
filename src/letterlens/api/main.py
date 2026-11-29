@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, Response, status
@@ -11,7 +13,10 @@ from letterlens import __version__, db
 from letterlens.api.ask import router as ask_router
 from letterlens.api.errors import install_error_handlers
 from letterlens.api.letters import router as letters_router
+from letterlens.api.middleware import RequestTracingMiddleware
 from letterlens.config import get_settings
+from letterlens.observability.logging import setup_json_logging
+from letterlens.observability.tracing import tracing
 
 DISCLAIMER = (
     "LetterLens provides general information, not legal or tax advice. "
@@ -29,8 +34,20 @@ class Readiness(BaseModel):
     database: Literal["ok", "unavailable"]
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    s = get_settings()
+    setup_json_logging(s.log_level)
+    tracing.configure(s)
+    yield
+    tracing.flush()  # send buffered spans before the process exits
+
+
 def create_app() -> FastAPI:
-    app = FastAPI(title="LetterLens", version=__version__, description=DISCLAIMER)
+    app = FastAPI(
+        title="LetterLens", version=__version__, description=DISCLAIMER, lifespan=lifespan
+    )
+    app.add_middleware(RequestTracingMiddleware)
 
     @app.get("/health", response_model=Health, tags=["ops"])
     def health() -> Health:

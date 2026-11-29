@@ -21,6 +21,7 @@ from letterlens.ingestion.store import ChunkStore
 from letterlens.letters.models import Brief
 from letterlens.letters.store import LetterStore
 from letterlens.llm.client import LLMClient
+from letterlens.observability.tracing import tracing
 from letterlens.retrieval.retriever import HybridRetriever, StageScores
 
 router = APIRouter(tags=["ask"])
@@ -70,6 +71,7 @@ async def ask_endpoint(
     retriever: Annotated[HybridRetriever, Depends(get_retriever)],
     letters: Annotated[LetterStore, Depends(get_letter_store)],
 ) -> AskResponse:
+    tracing.update_current(input={"question": req.question, "letter_id": str(req.letter_id)})
     brief: Brief | None = None
     if req.letter_id is not None:
         letter = letters.get(req.letter_id, owner=user_id)
@@ -86,6 +88,17 @@ async def ask_endpoint(
         rewrite=req.rewrite,
     )
     costs = [u.cost_usd for u in result.usage if u.cost_usd is not None]
+    tracing.update_current(
+        output={
+            "answer": result.answer.answer,
+            "citations": [c.label for c in result.answer.citations],
+            "answerable": result.answer.answerable,
+        },
+        metadata={
+            "prompts": ["rewrite_query.v1", "answer_question.v1"],
+            "index": result.retrieval.index,
+        },
+    )
     return AskResponse(
         answer=result.answer.answer,
         citations=result.answer.citations,

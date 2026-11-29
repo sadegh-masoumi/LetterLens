@@ -16,6 +16,7 @@ from letterlens.letters.extraction import PROMPT_NAME, PROMPT_VERSION, extract_b
 from letterlens.letters.models import Brief
 from letterlens.letters.store import LetterStore
 from letterlens.llm.client import LLMClient
+from letterlens.observability.tracing import tracing
 
 router = APIRouter(prefix="/letters", tags=["letters"])
 
@@ -52,12 +53,18 @@ async def extract(
             status.HTTP_413_CONTENT_TOO_LARGE, f"file larger than {s.max_upload_mb} MB"
         )
 
-    text = pdf_text(data, max_pages=s.max_pdf_pages)  # PdfError -> 422 (see errors.py)
+    tracing.update_current(input={"filename": file.filename, "bytes": len(data)})
+    with tracing.observation("pdf_to_text") as span:
+        text = pdf_text(data, max_pages=s.max_pdf_pages)  # PdfError -> 422 (see errors.py)
+        span.update(output={"chars": len(text)})
     result = await extract_brief(client, text)
     letter_id = letters.save(
         owner=user_id, filename=file.filename or "letter.pdf", text=text, brief=result.output
     )
     u = result.usage
+    tracing.update_current(
+        output={"letter_id": str(letter_id), "brief": result.output.model_dump(mode="json")}
+    )
     return ExtractionResponse(
         letter_id=letter_id,
         brief=result.output,
