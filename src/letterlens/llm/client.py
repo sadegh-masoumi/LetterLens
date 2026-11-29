@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Literal, TypeVar
+from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel, TypeAdapter
-from pydantic_ai import Agent, ModelSettings, NativeOutput
+from pydantic_ai import AbstractToolset, Agent, ModelMessage, ModelSettings, NativeOutput
 from pydantic_ai.models import Model
+from pydantic_ai.usage import UsageLimits
 
 from letterlens.config import Settings
 from letterlens.llm.cache import CacheEntry, CacheMissError, ResponseCache, cache_key
@@ -63,6 +64,13 @@ class LLMConfigError(RuntimeError):
 class LLMResult[OutT]:
     output: OutT
     usage: UsageRecord
+
+
+@dataclass(frozen=True)
+class AgentRunResult[OutT]:
+    output: OutT
+    usage: UsageRecord
+    messages: list[ModelMessage]  # full transcript incl. tool calls and tool results
 
 
 def resolve_provider(settings: Settings, override: Provider | None = None) -> Provider:
@@ -185,6 +193,64 @@ class LLMClient:
                 },
             )
             return result
+
+    async def run_agent(
+        self,
+        prompt: Prompt,
+        user_input: str,
+        output_type: type[T],
+        *,
+        purpose: str,
+        toolsets: Sequence[AbstractToolset[Any]],
+        max_tool_rounds: int = 6,
+    ) -> AgentRunResult[T]:
+        """An agent run: the model may call tools (several rounds) before it returns a
+        validated `output_type`. Same guard as `run_structured` (budget, pacing,
+        retry, usage logging, one traced generation), but **no response cache**:
+        tool results can change between runs, so replaying would be wrong.
+
+        The structured result is delivered through an output *tool* (Pydantic AI's
+        default), which combines reliably with function calling.
+        """
+        with tracing.observation(
+            purpose,
+            as_type="generation",
+            model=self.model_id,
+            version=prompt.tag,
+            input=user_input[:TRACE_INPUT_CHARS],
+            metadata={"provider": self.provider, "prompt": prompt.tag, "agent": True},
+        ) as gen:
+            agent = Agent(
+                self.model,
+                output_type=output_type,
+                instructions=prompt.text,
+                toolsets=list(toolsets),
+                retries=2,
+                model_settings=ModelSettings(max_retries=0, timeout=self.settings.llm_timeout_s),
+            )
+            limits = UsageLimits(request_limit=max_tool_rounds + 2)
+            result, latency_ms, attempts = await self.guard.call(
+                lambda: agent.run(user_input, usage_limits=limits),
+                purpose=purpose,
+                prompt_tag=prompt.tag,
+            )
+            u = result.usage
+            rec = self.guard.record(
+                purpose=purpose,
+                prompt_tag=prompt.tag,
+                input_tokens=u.input_tokens,
+                output_tokens=u.output_tokens,
+                latency_ms=latency_ms,
+                cached=False,
+                attempts=attempts,
+            )
+            gen.update(
+                output=TypeAdapter(output_type).dump_python(result.output, mode="json"),
+                usage_details={"input": u.input_tokens, "output": u.output_tokens},
+                cost_details={"total": float(rec.cost_usd)} if rec.cost_usd is not None else None,
+                metadata={"requests": u.requests, "tool_calls": u.tool_calls, "attempts": attempts},
+            )
+            return AgentRunResult(result.output, rec, list(result.all_messages()))
 
     async def _run_structured(
         self,
