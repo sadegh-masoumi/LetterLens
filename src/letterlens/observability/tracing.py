@@ -128,6 +128,18 @@ class Tracing:
         with self.client.start_as_current_observation(name=name, as_type=as_type, **kwargs) as obs:
             yield obs
 
+    @contextmanager
+    def session(self, session_id: str) -> Iterator[None]:
+        """Group traces (e.g. the request that paused for approval and the one that
+        resumed it) into one Langfuse session; we use the agent thread id."""
+        if not self.enabled:
+            yield
+            return
+        from langfuse import propagate_attributes  # noqa: PLC0415
+
+        with propagate_attributes(session_id=session_id):
+            yield
+
     def update_current(self, **kwargs: Any) -> None:
         """Update the innermost open observation (e.g. the request's root: input/output)."""
         if self.enabled:

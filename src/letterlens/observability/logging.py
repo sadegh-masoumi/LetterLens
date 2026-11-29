@@ -35,5 +35,5 @@ def setup_json_logging(level: str = "INFO") -> None:
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level)
-    for noisy in ("httpx", "httpx2", "google_genai", "openai", "sentence_transformers"):
+    for noisy in ("httpx", "httpx2", "google_genai", "openai", "sentence_transformers", "mcp"):
         logging.getLogger(noisy).setLevel(logging.WARNING)

@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from letterlens import __version__, db
 from letterlens.api.ask import router as ask_router
+from letterlens.api.chat import router as chat_router
 from letterlens.api.errors import install_error_handlers
 from letterlens.api.letters import router as letters_router
 from letterlens.api.middleware import RequestTracingMiddleware
@@ -35,12 +36,15 @@ class Readiness(BaseModel):
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     s = get_settings()
     setup_json_logging(s.log_level)
     tracing.configure(s)
     yield
     tracing.flush()  # send buffered spans before the process exits
+    pool = getattr(app.state, "agent_pool", None)
+    if pool is not None:  # the agent's checkpointer connection pool
+        await pool.close()
 
 
 def create_app() -> FastAPI:
@@ -67,6 +71,7 @@ def create_app() -> FastAPI:
 
     app.include_router(letters_router)
     app.include_router(ask_router)
+    app.include_router(chat_router)
     install_error_handlers(app)
     return app
 
