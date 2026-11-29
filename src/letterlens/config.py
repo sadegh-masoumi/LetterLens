@@ -10,7 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -108,6 +108,15 @@ class Settings(BaseSettings):
 
     # --- UI ------------------------------------------------------------------
     api_base_url: str = "http://localhost:8000"
+
+    @field_validator("mcp_url")
+    @classmethod
+    def _mcp_url_is_http(cls, v: str | None) -> str | None:
+        # An empty value with an inline comment in an env file (`MCP_URL=   # ...`) is read
+        # by docker compose as the comment itself: fail with a clear message instead.
+        if v and not v.startswith(("http://", "https://")):
+            raise ValueError(f"MCP_URL must be empty or an http(s) URL, got {v!r}")
+        return v or None
 
 
 @lru_cache
