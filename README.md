@@ -20,8 +20,8 @@ It is a portfolio project that demonstrates LLM APIs with structured output, RAG
 | 0 | Foundation (repo, config, API, DB, CI) | ✅ done |
 | 1 | LLM layer and letter extraction | ✅ done |
 | 2 | Ingestion and hybrid retrieval | ✅ done |
-| 3 | Evaluation and observability | ✅ done, awaiting review (golden set review pending) |
-| 4 | Agent, MCP, human-in-the-loop | ⏳ |
+| 3 | Evaluation and observability | ✅ done (golden set review pending) |
+| 4 | Agent, MCP, human-in-the-loop | ✅ done, awaiting review |
 | 5 | Security and guardrails | ⏳ |
 | 6 | Packaging and presentation | ⏳ |
 
@@ -60,6 +60,16 @@ make check-reference             # acceptance check: the reference question, 3 l
 
 `X-User-Id` is a demo identity (no real auth, by design); every query is restricted to public chunks plus the caller's own in SQL.
 
+Phase 4 (agent, MCP, human approval):
+
+```bash
+make run                         # API (the agent uses an in-process MCP server by default)
+make ui                          # Streamlit: upload, chat, sources, approval cards
+make mcp                         # optional: standalone MCP server on :8001/mcp (set MCP_URL to use it)
+```
+
+The agent proposes actions (calendar reminder, draft reply) and executes them only after you click *Approve*; files land in `outbox/<user>/`.
+
 > **Do not upload real letters yet.** PII masking arrives in Phase 5, and on the free tier Google may use submitted content.
 
 `make help` lists all targets. Configuration is via environment variables; see [`.env.example`](.env.example).
@@ -77,10 +87,47 @@ _Diagram follows in Phase 6._ Current pieces:
 - **UI:** Streamlit (`src/letterlens/ui`), placeholder for now.
 - **CI:** GitHub Actions runs ruff, mypy, migrations and pytest against a pgvector service container.
 
+- **Agent:** a LangGraph graph `guard_input → understand_letter → agent ⇄ tools → propose_action → human_approval (interrupt) → execute_action → compose_answer → guard_output`, checkpointed in Postgres (a pending approval survives an API restart). The `agent` node is a Pydantic AI agent whose knowledge tools come **through an MCP client**; side-effect tools are never given to the LLM: it can only propose them.
+- **MCP server:** official `mcp` SDK (`MCPServer`, formerly FastMCP) with `search_knowledge` and `get_document_section`, over stdio and streamable HTTP. The user identity comes from the transport (`X-User-Id` header / `MCP_STDIO_USER`), never from tool arguments.
 - **Evaluation:** golden dataset (64 questions in German, English and Persian), hand-written hit@k / MRR / citation checks, an LLM judge for faithfulness and relevance, a 24-configuration retrieval grid, and a CI eval gate that replays recorded model outputs (no API key needed in CI).
 - **Observability:** Langfuse traces (one per request; request id = trace id = `X-Request-Id`), JSON logs, optional OTLP export.
 
 Design decisions are recorded as ADRs in [`docs/decisions/`](docs/decisions/).
+
+## Agent and MCP
+
+```
+POST /chat {message, letter_id?, thread_id?}      -> answered | awaiting_approval (+ pending_action)
+GET  /threads/{id}                                -> current state (e.g. after a restart)
+POST /threads/{id}/approve | /reject              -> resumes the graph (Command(resume=...))
+```
+
+Threads, letters and chunks are scoped to the `X-User-Id`; another user's thread id returns 404. While an action waits for approval, new messages in that thread are refused (409).
+
+**Use the knowledge server from other MCP clients.** MCP Inspector:
+
+```bash
+npx @modelcontextprotocol/inspector uv run python -m letterlens.mcp_server --transport stdio
+# or, against the HTTP server (make mcp): connect the Inspector to http://localhost:8001/mcp
+# and add the header X-User-Id: alice
+```
+
+Claude Desktop (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "letterlens": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/LetterLens", "run", "python", "-m",
+               "letterlens.mcp_server", "--transport", "stdio"],
+      "env": {"MCP_STDIO_USER": "alice"}
+    }
+  }
+}
+```
+
+Without `MCP_STDIO_USER` (stdio) or the `X-User-Id` header (HTTP), the server only searches public documents.
 
 ## Observability
 
@@ -112,6 +159,10 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 make run   # then Grafana -> E
 LetterLens is designed with DSGVO in mind. Only masked text and synthetic letters are sent to cloud LLM providers. On the Gemini **free tier**, Google may use submitted content to improve its products; on the **paid tier** (used for the evaluation runs since 2026-11-29) it does not. The free tier also proved unreliable for evaluation (overloaded judge model, daily caps of 20 requests on some models), which is why the judge runs use the paid tier with a hard token cap (`DAILY_TOKEN_BUDGET`). An **offline mode** (Ollama + local embeddings) that sends nothing outside the machine is planned for Phase 6.
 
 ## Results
+
+### Agent reference flow (Phase 4)
+
+The spec's end-to-end flow, run through the real API with `gemini-3.5-flash-lite`: upload the Finanzamt Mainz letter → ask *"Bis wann muss ich reagieren, und was passiert, wenn ich die Belege nicht schicke?"* → the agent calls `search_knowledge` via MCP, answers with the deadline 15.12.2026 and *"… kann das Finanzamt die Besteuerungsgrundlagen schätzen [ao_schaetzung, § 162 AO]"*, and proposes a reminder for **10.12.2026** (computed by the system: 5 days before the deadline, on a working day) → **the API process is killed and restarted** → `GET /threads/{id}` still shows the pending approval (from Postgres) → another user's approve returns 404 → the owner approves → `outbox/alice/reminder_2026-12-10_….ics` (RFC 5545) is written. The same flow (interrupt, restart, resume) is an automated test against Postgres (`tests/integration/test_agent_restart.py`).
 
 ### Retrieval grid (Phase 3) — provisional
 

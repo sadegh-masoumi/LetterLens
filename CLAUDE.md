@@ -34,6 +34,7 @@ make eval-grid        # retrieval grid (24 configs) on the golden set -> eval/re
 make eval-answers     # answer quality with LLM judge -> eval/results/answers.md
 make eval-gate        # CI gate: replay eval/cache/gate, check eval/thresholds.yaml (no network)
 make eval-gate-record # re-record the gate cache with real models; commit eval/cache/gate/ afterwards
+make mcp / mcp-stdio  # MCP knowledge server (HTTP :8001/mcp with X-User-Id, or stdio with MCP_STDIO_USER)
 ```
 
 ## Where things live
@@ -55,7 +56,11 @@ make eval-gate-record # re-record the gate cache with real models; commit eval/c
 - **Any change to prompts, chunking, corpus or models breaks the CI eval gate on purpose** (cache miss): run `make eval-gate-record`, check the numbers, and include `eval/cache/gate/` in the commit proposal.
 - Local models are public; `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` is set in code (a stale HF token on the machine breaks downloads).
 - `scripts/generate_letters.py`, `scripts/run_eval.py`; tests use `tests/fakes.py` (Pydantic AI `FunctionModel`, no network).
-- Other subpackages (`agent`, `mcp_server`, `guardrails`, `security`, `observability`) are filled in their phases.
+- `src/letterlens/agent/` — `graph.py` (LangGraph: nodes, AgentDecision, interrupt/resume, render_answer), `tools.py` (compute_deadline, .ics/.md writers, resolve_letter). The LLM may only *propose* side effects.
+- `src/letterlens/mcp_server/` — `server.py` (`MCPServer` = mcp v2's FastMCP; identity from transport, never from tool args), `__main__.py` (stdio/http).
+- `src/letterlens/api/chat.py` — `/chat`, `/threads/{id}`, approve/reject; graph + AsyncPostgresSaver created lazily.
+- Agent tests: `tests/agent_fakes.py` (scripted tool-calling FunctionModel), `tests/integration/test_agent_restart.py` (resume after restart), `tests/unit/test_ui.py` (Streamlit AppTest).
+- Other subpackages (`guardrails`, `security`) are filled in Phase 5.
 - `prompts/` versioned prompt files (`name.vN.md`) — never inline long prompts.
 - `tests/unit` (no network, no DB), `tests/integration` (marker `db`), `tests/security`. Marker `llm` = real API calls, opt-in.
 - `notes/` (Persian learning notes) and `outbox/`, `data/raw/` are gitignored.
